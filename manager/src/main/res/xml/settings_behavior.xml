@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <af.shizuku.manager.settings.CollapsiblePreferenceCategory
         android:key="category_startup"
-        android:title="Startup &amp; Recovery"
+        android:title="@string/settings_behavior_category_startup"
+        android:icon="@drawable/ic_power_settings_new_24"
         android:defaultValue="true">
+
 
         <af.shizuku.manager.settings.GrayableIconSwitchPreference
             android:key="start_on_boot"
@@ -12,18 +15,45 @@
             android:summary="@string/settings_start_on_boot_summary"
             android:icon="@drawable/ic_power_settings_new_24" />
 
+        <!-- Not persistent: the fragment sets the switch from the service's state, and a persisted
+             switch wrote that state back as the setting, an off that cancelled a new install's
+             pending default (and a stored on while the service was down). ShizukuSettings.setWatchdog
+             stores the user's choice. No android:defaultValue: absent reads as off, as getWatchdog()
+             does; a new install's on is stored at its first server start. -->
         <af.shizuku.manager.settings.GrayableIconSwitchPreference
             android:key="watchdog"
+            android:persistent="false"
             android:summary="@string/settings_watchdog_summary"
             android:title="@string/settings_watchdog"
-            android:icon="@drawable/ic_visibility_24" />
+            android:icon="@drawable/ic_monitor_heart_24" />
 
         <af.shizuku.manager.settings.GrayableIconSwitchPreference
-            android:key="auto_reconnect_mdns"
-            android:title="Intelligent Auto-Reconnect"
-            android:summary="Automatically restart the server when the app opens if a wireless ADB port is already active. Off by default."
+            android:key="watchdog_auto_restart"
+            android:dependency="watchdog"
+            android:defaultValue="true"
+            android:summary="@string/settings_watchdog_auto_restart_summary"
+            android:title="@string/settings_watchdog_auto_restart"
+            android:icon="@drawable/ic_refresh_24" />
+
+        <af.shizuku.manager.settings.GrayableIconSwitchPreference
+            android:key="auto_restart_after_update"
             android:defaultValue="false"
-            android:icon="@drawable/ic_server_restart" />
+            android:summary="@string/settings_auto_restart_after_update_summary"
+            android:title="@string/settings_auto_restart_after_update"
+            android:icon="@drawable/ic_refresh_24" />
+
+        <Preference
+            android:key="startup_scripts"
+            android:title="@string/settings_startup_scripts_title"
+            android:summary="@string/settings_startup_scripts_summary"
+            android:icon="@drawable/ic_code_24" />
+
+        <af.shizuku.manager.settings.GrayableIconSwitchPreference
+            android:key="allow_automation_plugin"
+            android:title="@string/settings_allow_automation_plugin_title"
+            android:summary="@string/settings_allow_automation_plugin_summary"
+            android:icon="@drawable/ic_bolt_24"
+            android:defaultValue="false" />
 
         <af.shizuku.manager.settings.GrayableIconSwitchPreference
             android:key="device_hardening_enabled"
@@ -32,31 +62,77 @@
             android:defaultValue="true"
             android:icon="@drawable/ic_shield_24" />
 
+        <af.shizuku.manager.settings.GrayableIconSwitchPreference
+            android:key="root_to_adb_fallback_enabled"
+            android:title="@string/settings_root_to_adb_fallback_title"
+            android:summary="@string/settings_root_to_adb_fallback_summary"
+            android:defaultValue="true"
+            android:icon="@drawable/ic_wadb_24" />
+
     </af.shizuku.manager.settings.CollapsiblePreferenceCategory>
 
     <af.shizuku.manager.settings.CollapsiblePreferenceCategory
-        android:key="category_network"
-        android:title="Network"
+        android:key="category_adb_connection"
+        android:title="@string/settings_behavior_category_wireless_adb"
+        android:icon="@drawable/ic_adb_24"
         android:defaultValue="true">
+
+
+        <af.shizuku.manager.settings.WirelessAdbPreference
+            android:key="wireless_adb_card"
+            android:title="@string/settings_wireless_adb_title"
+            android:icon="@drawable/ic_wadb_24" />
+
+        <af.shizuku.manager.settings.PlusFeaturePreference
+            android:key="auto_reconnect_mdns"
+            android:title="@string/settings_auto_reconnect_mdns"
+            android:summary="@string/settings_auto_reconnect_mdns_summary"
+            android:defaultValue="false"
+            android:icon="@drawable/ic_server_restart"
+            app:badgeType="adb" />
 
         <af.shizuku.manager.settings.GrayableIconSwitchPreference
-            android:key="tcp_mode"
-            android:title="@string/settings_tcp_mode"
-            android:icon="@drawable/ic_adb_24"
+            android:key="numerical_pairing_keyboard"
+            android:title="@string/settings_numerical_pairing_keyboard"
+            android:summary="@string/settings_numerical_pairing_keyboard_summary"
+            android:icon="@drawable/ic_numeric_1_circle_outline_24"
             android:defaultValue="true" />
 
-        <EditTextPreference
-            android:key="tcp_port"
-            android:title="@string/settings_tcp_port"
-            android:icon="@drawable/ic_lan_24"
-            android:inputType="number" />
+        <af.shizuku.manager.settings.GrayableIconSwitchPreference
+            android:key="legacy_pairing"
+            android:summary="@string/settings_legacy_pairing_summary"
+            android:title="@string/settings_legacy_pairing"
+            android:icon="@drawable/ic_numeric_1_circle_outline_24" />
 
-    </af.shizuku.manager.settings.CollapsiblePreferenceCategory>
+        <ListPreference
+            android:key="adb_auth_timeout"
+            android:title="@string/settings_adb_auth_timeout"
+            android:summary="@string/settings_adb_auth_timeout_summary"
+            android:icon="@drawable/ic_adb_24"
+            android:entries="@array/adb_auth_timeout_entries"
+            android:entryValues="@array/adb_auth_timeout_values"
+            android:defaultValue="system" />
 
-    <af.shizuku.manager.settings.CollapsiblePreferenceCategory
-        android:key="category_activity"
-        android:title="Activity &amp; Status"
-        android:defaultValue="true">
+        <af.shizuku.manager.settings.GrayableIconSwitchPreference
+            android:key="on_device_adb_tcp"
+            android:title="@string/settings_on_device_adb_tcp"
+            android:summary="@string/settings_on_device_adb_tcp_summary"
+            android:icon="@drawable/ic_adb_24"
+            android:defaultValue="false" />
+
+        <af.shizuku.manager.settings.GrayableIconSwitchPreference
+            android:key="force_start_wadb"
+            android:title="@string/settings_force_start_wadb"
+            android:summary="@string/settings_force_start_wadb_summary"
+            android:icon="@drawable/ic_server_restart"
+            android:defaultValue="false" />
+
+        <af.shizuku.manager.settings.GrayableIconSwitchPreference
+            android:key="adb_proxy_enabled"
+            android:title="@string/settings_adb_proxy"
+            android:summary="@string/settings_adb_proxy_summary"
+            android:icon="@drawable/ic_wadb_24"
+            android:defaultValue="false" />
 
         <af.shizuku.manager.settings.GrayableIconSwitchPreference
             android:key="auto_disable_usb_debugging"
@@ -64,12 +140,140 @@
             android:summary="@string/settings_auto_disable_usb_debugging_summary"
             android:icon="@drawable/ic_warning_24" />
 
+    </af.shizuku.manager.settings.CollapsiblePreferenceCategory>
+
+    <af.shizuku.manager.settings.CollapsiblePreferenceCategory
+        android:key="category_network_activity"
+        android:title="@string/settings_behavior_category_network_security"
+        android:icon="@drawable/ic_shield_24"
+        android:defaultValue="false">
+
+
+        <af.shizuku.manager.settings.PlusFeaturePreference
+            android:key="binder_firewall_enabled"
+            android:title="@string/settings_binder_firewall"
+            android:summary="@string/settings_binder_firewall_summary"
+            android:icon="@drawable/ic_shield_24"
+            android:defaultValue="false"
+            app:badgeType="plus" />
+
+        <af.shizuku.manager.settings.TrustedNetworksRowPreference
+            android:key="automation_trusted_networks"
+            android:title="@string/settings_automation_trusted_networks"
+            android:icon="@drawable/ic_wifi_24" />
+
+    </af.shizuku.manager.settings.CollapsiblePreferenceCategory>
+
+    <af.shizuku.manager.settings.CollapsiblePreferenceCategory
+        android:key="category_verified_install"
+        android:title="@string/settings_app_management_category_verified_install"
+        android:icon="@drawable/ic_shield_24"
+        android:defaultValue="false">
+
+        <!-- Opt-in checks shown under each access request (RequestPermissionActivity). The online
+             ones need an API key: VerifiedInstallPrefs asks for it before they turn on. -->
+        <!-- Expressive controls preview: the three checks below as one button group. -->
+        <af.shizuku.manager.settings.ConnectedToggleGroupPreference
+            android:key="verify_apk_group"
+            android:title="@string/settings_verify_group_title"
+            android:summary="@string/settings_verify_group_summary"
+            android:icon="@drawable/ic_shield_24"
+            app:isPreferenceVisible="false" />
+
+        <af.shizuku.manager.settings.GrayableIconSwitchPreference
+            android:key="verify_apk_local"
+            android:title="@string/settings_verify_apk_local_title"
+            android:summary="@string/settings_verify_apk_local_badge"
+            android:icon="@drawable/ic_shield_24"
+            android:defaultValue="false" />
+
+        <af.shizuku.manager.settings.GrayableIconSwitchPreference
+            android:key="verify_apk_virustotal"
+            android:title="@string/settings_verify_apk_virustotal_title"
+            android:summary="@string/settings_verify_apk_virustotal_badge"
+            android:icon="@drawable/ic_update_24"
+            android:defaultValue="false" />
+
+        <Preference
+            android:key="virustotal_api_key_manage"
+            android:title="@string/settings_verify_virustotal_key_row"
+            android:icon="@drawable/ic_edit_24" />
+
+        <af.shizuku.manager.settings.GrayableIconSwitchPreference
+            android:key="verify_apk_pithus"
+            android:title="@string/settings_verify_apk_pithus_title"
+            android:summary="@string/settings_verify_apk_pithus_badge"
+            android:icon="@drawable/ic_admin_panel_settings_24"
+            android:defaultValue="false" />
+
+        <Preference
+            android:key="pithus_api_key_manage"
+            android:title="@string/settings_verify_pithus_key_row"
+            android:icon="@drawable/ic_edit_24" />
+
+    </af.shizuku.manager.settings.CollapsiblePreferenceCategory>
+
+
+    <af.shizuku.manager.settings.CollapsiblePreferenceCategory
+        android:key="category_behavior_notifications"
+        android:title="@string/settings_behavior_category_notifications"
+        android:icon="@drawable/ic_notifications_24"
+        android:defaultValue="false">
+
+
+        <!-- A preset over the switches below; shows Custom when they've been set one by one. -->
+        <rikka.preference.SimpleMenuPreference
+            android:key="assistant_level"
+            android:title="@string/settings_assistant_level"
+            android:entries="@array/assistant_levels"
+            android:entryValues="@array/assistant_levels_values"
+            android:persistent="false"
+            android:icon="@drawable/ic_outline_info_24" />
+
+        <!-- No defaultValue: BehaviorSettingsFragment sets it from getHelperNotificationLevel(), which
+             carries over the old "Crash notifications" switch. -->
+        <rikka.preference.SimpleMenuPreference
+            android:key="helper_notifications"
+            android:title="@string/settings_helper_notifications"
+            android:entries="@array/helper_notifications"
+            android:entryValues="@array/helper_notifications_values"
+            android:icon="@drawable/ic_notifications_24" />
+
+        <af.shizuku.manager.settings.GrayableIconSwitchPreference
+            android:key="problems_on_home"
+            android:title="@string/settings_problems_on_home"
+            android:summary="@string/settings_problems_on_home_summary"
+            android:icon="@drawable/ic_nav_home_24"
+            android:defaultValue="true" />
+
+        <af.shizuku.manager.settings.GrayableIconSwitchPreference
+            android:key="toasts_over_other_apps"
+            android:title="@string/settings_toasts_over_other_apps"
+            android:summary="@string/settings_toasts_over_other_apps_summary"
+            android:icon="@drawable/ic_outline_info_24"
+            android:defaultValue="false" />
+
         <af.shizuku.manager.settings.GrayableIconSwitchPreference
             android:key="live_activity_enabled"
             android:title="@string/settings_live_activity"
             android:summary="@string/settings_live_activity_summary"
             android:icon="@drawable/ic_bolt_24"
             android:defaultValue="true" />
+
+    </af.shizuku.manager.settings.CollapsiblePreferenceCategory>
+
+    <af.shizuku.manager.settings.CollapsiblePreferenceCategory
+        android:key="category_behavior_compat"
+        android:title="@string/settings_behavior_category_compat"
+        android:icon="@drawable/ic_devices_24"
+        android:defaultValue="false">
+
+
+        <af.shizuku.manager.settings.GrayableIconSwitchPreference
+            android:key="legacy_rish_keepalive"
+            android:title="@string/settings_legacy_rish_keepalive"
+            android:summary="@string/settings_legacy_rish_keepalive_summary"
+            android:icon="@drawable/ic_visibility_24" />
 
     </af.shizuku.manager.settings.CollapsiblePreferenceCategory>
 

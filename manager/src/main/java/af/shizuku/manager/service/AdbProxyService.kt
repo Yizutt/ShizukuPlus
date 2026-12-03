@@ -1,9 +1,10 @@
 package af.shizuku.manager.service
 
+import af.shizuku.manager.ShizukuSettings
+import af.shizuku.manager.utils.EnvironmentUtils
 import android.app.Service
 import android.content.Intent
 import android.os.IBinder
-import timber.log.Timber
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -11,9 +12,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import af.shizuku.manager.ShizukuSettings
-import af.shizuku.manager.utils.EnvironmentUtils
 import rikka.shizuku.Shizuku
+import timber.log.Timber
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
@@ -31,7 +31,6 @@ import java.net.SocketException
  * configures adbd to listen on TCP/IP via Shizuku's privileged shell.
  */
 class AdbProxyService : Service() {
-
     companion object {
         private const val TAG = "AdbProxyService"
         const val PROXY_PORT = 15555
@@ -43,30 +42,56 @@ class AdbProxyService : Service() {
                 if (Shizuku.pingBinder()) {
                     // newProcess() is a Java platform type: returns null on some chipsets (MT6833)
                     // when the binder is alive but process spawn fails. Treat null as failure.
-                    val p = Shizuku.newProcess(cmd, null, null)
-                        ?: return false
+                    val p =
+                        Shizuku.newProcess(cmd, null, null)
+                            ?: return false
                     try {
                         p.waitFor() == 0
                     } finally {
                         // waitFor() can throw if the binder dies mid-command; destroy in finally
                         // so the process handle doesn't leak on that path.
-                        try { p.destroy() } catch (_: Exception) {}
+                        try {
+                            p.destroy()
+                        } catch (_: Exception) {
+                        }
                     }
-                } else if (com.topjohnwu.superuser.Shell.getShell().isRoot) {
-                    com.topjohnwu.superuser.Shell.cmd(*cmd).exec().isSuccess
+                } else if (com.topjohnwu.superuser.Shell
+                        .getShell()
+                        .isRoot
+                ) {
+                    com.topjohnwu.superuser.Shell
+                        .cmd(*cmd)
+                        .exec()
+                        .isSuccess
                 } else {
                     false
                 }
-            } catch (_: Exception) { false }
+            } catch (_: Exception) {
+                false
+            }
         }
 
         /** Configures adbd TCP mode via Shizuku or Root. */
         fun enableAdbTcp(port: Int = 5555): Boolean {
-            if (!Shizuku.pingBinder() && !com.topjohnwu.superuser.Shell.getShell().isRoot) {
+            if (!Shizuku.pingBinder() &&
+                !com.topjohnwu.superuser.Shell
+                    .getShell()
+                    .isRoot
+            ) {
                 Timber.tag(TAG).w("Shizuku service is not running and no root - cannot enable adbd TCP mode")
                 return false
             }
             return try {
+                val currentPort = EnvironmentUtils.getAdbTcpPort()
+                if (currentPort == port ||
+                    af.shizuku.manager.adb.AdbPortProber
+                        .isPortOpen(port, 300)
+                ) {
+                    // Port is already active; ensure persistent property is set so it survives reboot
+                    execShellCommand(arrayOf("setprop", "persist.adb.tcp.port", port.toString()))
+                    return true
+                }
+
                 // Step 1: Set the TCP port property
                 execShellCommand(arrayOf("setprop", "service.adb.tcp.port", port.toString()))
 
@@ -101,7 +126,11 @@ class AdbProxyService : Service() {
 
         /** Disables adbd TCP mode, reverting to USB only. */
         fun disableAdbTcp(): Boolean {
-            if (!Shizuku.pingBinder() && !com.topjohnwu.superuser.Shell.getShell().isRoot) {
+            if (!Shizuku.pingBinder() &&
+                !com.topjohnwu.superuser.Shell
+                    .getShell()
+                    .isRoot
+            ) {
                 Timber.tag(TAG).w("Shizuku service is not running and no root - cannot disable adbd TCP mode")
                 return false
             }
@@ -125,16 +154,56 @@ class AdbProxyService : Service() {
                 false
             }
         }
+
+        /**
+         * Re-applies TCP mode / On-Device ADB TCP without requiring a manual re-toggle.
+         *
+         * Safe to call any time the binder *might* be up (Shizuku or root) — [enableAdbTcp]
+         * and [execShellCommand] already no-op/fail quietly otherwise. Callers: the
+         * ShizukuStateMachine RUNNING collector (ShizukuApplication) for the normal case, and
+         * BootCompleteReceiver directly on BOOT_COMPLETED so a root-started adbd (no Shizuku
+         * binder, so no RUNNING transition to key off) doesn't have to wait for one.
+         */
+        fun reapplyPersistedTcpSettings(context: android.content.Context) {
+            try {
+                val tcpMode =
+                    ShizukuSettings.getTcpMode() &&
+                        !af.shizuku.manager.utils.NetworkTrust
+                            .shouldBlockTcp(context)
+                val onDeviceAdbTcp = ShizukuSettings.isOnDeviceAdbTcpEnabled()
+                if (tcpMode || onDeviceAdbTcp) {
+                    val desiredPort = if (tcpMode) ShizukuSettings.getTcpPort().takeIf { it in 1..65535 } ?: 5555 else 5555
+                    enableAdbTcp(desiredPort)
+                }
+            } catch (e: Exception) {
+                Timber.tag(TAG).w(e, "TCP mode auto-apply failed")
+            }
+
+            try {
+                if (ShizukuSettings.isAdbProxyEnabled()) {
+                    context.startService(Intent(context, AdbProxyService::class.java))
+                }
+            } catch (e: Exception) {
+                Timber.tag(TAG).w(e, "ADB Proxy Service start failed")
+            }
+        }
     }
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var serverSocket: ServerSocket? = null
+    private val clients: MutableSet<Socket> =
+        java.util.concurrent.ConcurrentHashMap
+            .newKeySet()
     private var serverJob: Job? = null
     private var isProxyRunning = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    override fun onStartCommand(
+        intent: Intent?,
+        flags: Int,
+        startId: Int,
+    ): Int {
         if (ShizukuSettings.isAdbProxyEnabled() && !isProxyRunning) {
             startAdbProxy()
         } else if (!ShizukuSettings.isAdbProxyEnabled() && isProxyRunning) {
@@ -147,39 +216,52 @@ class AdbProxyService : Service() {
     private fun startAdbProxy() {
         Timber.tag(TAG).i("Starting Local Command Proxy on 127.0.0.1:$PROXY_PORT")
         isProxyRunning = true
-        serverJob = serviceScope.launch {
-            runCatching {
-                // Bind only to loopback — never exposed to network
-                val socket = ServerSocket(PROXY_PORT, 8, InetAddress.getByName("127.0.0.1"))
-                socket.soTimeout = 0 // Block indefinitely waiting for connections
-                serverSocket = socket
-                Timber.tag(TAG).i("Proxy listening on 127.0.0.1:$PROXY_PORT")
-                while (isActive) {
-                    try {
-                        val client = socket.accept()
-                        launch { handleClient(client) }
-                    } catch (e: SocketException) {
-                        if (isActive) Timber.tag(TAG).e(e, "Server socket error")
-                        break
+        serverJob =
+            serviceScope.launch {
+                var socket: ServerSocket? = null
+                runCatching {
+                    // Bind only to loopback — never exposed to network
+                    val bound = ServerSocket(PROXY_PORT, 8, InetAddress.getByName("127.0.0.1"))
+                    socket = bound
+                    bound.soTimeout = 0 // Block indefinitely waiting for connections
+                    serverSocket = bound
+                    Timber.tag(TAG).i("Proxy listening on 127.0.0.1:$PROXY_PORT")
+                    while (isActive) {
+                        try {
+                            val client = bound.accept()
+                            launch { handleClient(client) }
+                        } catch (e: SocketException) {
+                            if (isActive) Timber.tag(TAG).e(e, "Server socket error")
+                            break
+                        }
                     }
+                }.onFailure { e ->
+                    Timber.tag(TAG).e(e, "Proxy failed to start")
+                    isProxyRunning = false
                 }
-            }.onFailure { e ->
-                Timber.tag(TAG).e(e, "Proxy failed to start")
-                isProxyRunning = false
+                // Stop can land before serverSocket is published; this job always owns the close.
+                runCatching { socket?.close() }
             }
-        }
     }
 
     private suspend fun handleClient(socket: Socket) {
+        clients.add(socket)
         socket.use {
             socket.soTimeout = 0
             try {
-                val handler = af.shizuku.manager.adb.FakeAdbClientHandler(this@AdbProxyService, socket)
+                val handler =
+                    af.shizuku.manager.adb
+                        .FakeAdbClientHandler(this@AdbProxyService, socket)
                 handler.loop()
             } catch (_: SocketException) {
                 // Client disconnected — normal
+            } catch (e: java.io.IOException) {
+                // A peer that isn't an adb client, or one that hung up mid-message.
+                Timber.tag(TAG).w("Client dropped: %s", e.message)
             } catch (e: Exception) {
                 Timber.tag(TAG).e(e, "Client error")
+            } finally {
+                clients.remove(socket)
             }
         }
     }
@@ -190,6 +272,9 @@ class AdbProxyService : Service() {
         serverJob?.cancel()
         runCatching { serverSocket?.close() }
         serverSocket = null
+        // handler.loop() blocks on the socket and ignores cancellation; closing unblocks it.
+        clients.toList().forEach { runCatching { it.close() } }
+        clients.clear()
     }
 
     override fun onDestroy() {

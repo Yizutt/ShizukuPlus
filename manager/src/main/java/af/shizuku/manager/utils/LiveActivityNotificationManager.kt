@@ -1,5 +1,9 @@
 package af.shizuku.manager.utils
 
+import af.shizuku.manager.MainActivity
+import af.shizuku.manager.R
+import af.shizuku.manager.ShizukuSettings
+import af.shizuku.manager.service.WatchdogService
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -7,37 +11,46 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.PendingIntentCompat
-import af.shizuku.manager.R
-import af.shizuku.manager.MainActivity
 
 object LiveActivityNotificationManager {
     private const val CHANNEL_ID = "live_activity_channel"
     const val NOTIFICATION_ID = 9999
+    const val NOTIFICATION_ID_WARNING = 9998
 
     private fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "Shizuku+ Live Status",
-                NotificationManager.IMPORTANCE_LOW
-            ).apply {
-                description = "Shows live Shizuku activity"
-                setShowBadge(false)
-            }
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+            val channel =
+                NotificationChannel(
+                    CHANNEL_ID,
+                    "Shizuku+ Live Status",
+                    NotificationManager.IMPORTANCE_LOW,
+                ).apply {
+                    description = "Shows live Shizuku activity"
+                    setShowBadge(false)
+                }
             manager.createNotificationChannel(channel)
         }
     }
 
-    fun buildNotification(context: Context, status: String): android.app.Notification {
+    fun buildNotification(
+        context: Context,
+        status: String,
+    ): android.app.Notification {
         ensureChannel(context)
-        val pendingIntent = PendingIntentCompat.getActivity(
-            context, 0, Intent(context, MainActivity::class.java), 0, false
-        )
-        return NotificationCompat.Builder(context, CHANNEL_ID)
+        val pendingIntent =
+            PendingIntentCompat.getActivity(
+                context,
+                0,
+                Intent(context, MainActivity::class.java),
+                0,
+                false,
+            )
+        return NotificationCompat
+            .Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_server_ok_24)
             .setContentTitle("Shizuku+ Active")
-            .setContentText(status)
+            .setContentText(status.removePrefix(":").trim())
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -47,13 +60,50 @@ object LiveActivityNotificationManager {
             .build()
     }
 
-    fun show(context: Context, status: String) {
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.notify(NOTIFICATION_ID, buildNotification(context, status))
+    fun show(
+        context: Context,
+        status: String,
+    ) {
+        if (ShizukuSettings.getWatchdog() || WatchdogService.isRunning()) {
+            WatchdogService.updateLiveStatus(context, status)
+        }
+    }
+
+    fun showWarning(
+        context: Context,
+        title: String,
+        message: String,
+    ) {
+        if (!ShizukuSettings.isNotificationSystemEnabled()) return
+        ensureChannel(context)
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+        val pendingIntent =
+            PendingIntentCompat.getActivity(
+                context,
+                0,
+                Intent(context, MainActivity::class.java),
+                0,
+                false,
+            )
+        val notification =
+            NotificationCompat
+                .Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_notification_icon)
+                .setContentTitle(title)
+                .setContentText(message)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+                .setContentIntent(pendingIntent)
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .build()
+        manager.notify(NOTIFICATION_ID_WARNING, notification)
     }
 
     fun dismiss(context: Context) {
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         manager.cancel(NOTIFICATION_ID)
+        if (WatchdogService.isRunning()) {
+            WatchdogService.updateLiveStatus(context, null)
+        }
     }
 }

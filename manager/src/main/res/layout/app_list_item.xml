@@ -5,14 +5,15 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingStart="52dp"
-    android:paddingEnd="52dp"
+    android:layout_marginStart="@dimen/margin_horizontal"
+    android:layout_marginEnd="@dimen/margin_horizontal"
+    android:paddingStart="@dimen/margin_horizontal"
+    android:paddingEnd="@dimen/margin_horizontal"
     android:paddingVertical="@dimen/m3e_spacing_medium"
     android:background="?android:attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:minHeight="72dp"
     android:orientation="horizontal"
-    app:fitsSystemWindowsInsets="start|end"
     tools:ignore="UseCompoundDrawables">
 
     <ImageView
@@ -35,8 +36,8 @@
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/m3e_spacing_large"
-        android:layout_marginEnd="@dimen/m3e_spacing_large"
+        android:layout_marginStart="@dimen/m3e_spacing_medium"
+        android:layout_marginEnd="@dimen/m3e_spacing_medium"
         android:layout_weight="1"
         android:gravity="center_vertical"
         android:orientation="vertical">

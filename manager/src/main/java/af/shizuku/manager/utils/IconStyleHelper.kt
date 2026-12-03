@@ -1,5 +1,8 @@
 package af.shizuku.manager.utils
 
+import af.shizuku.manager.R
+import af.shizuku.manager.ShizukuSettings
+import af.shizuku.manager.ktx.themeColor
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
@@ -10,28 +13,30 @@ import android.widget.ImageView
 import androidx.preference.PreferenceGroup
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.color.utilities.Hct
-import af.shizuku.manager.R
-import af.shizuku.manager.ShizukuSettings
-import af.shizuku.manager.ktx.themeColor
 import kotlin.math.abs
 import kotlin.math.min
 
 object IconStyleHelper {
-
-    enum class Style(val key: String) {
+    enum class Style(
+        val key: String,
+    ) {
         STANDARD("standard"),
         OUTLINED("outlined"),
-        TWO_TONE("twotone");
+        TWO_TONE("twotone"),
+        ;
 
         companion object {
             fun fromKey(key: String?): Style = values().firstOrNull { it.key == key } ?: TWO_TONE
         }
     }
 
-    enum class ColorMode(val key: String) {
+    enum class ColorMode(
+        val key: String,
+    ) {
         NONE("none"),
         UNIFORM("uniform"),
-        PER_ICON("per_icon");
+        PER_ICON("per_icon"),
+        ;
 
         companion object {
             fun fromKey(key: String?): ColorMode = values().firstOrNull { it.key == key } ?: UNIFORM
@@ -43,23 +48,36 @@ object IconStyleHelper {
     private const val HUE_SLOTS = 12
 
     fun current(): Style = Style.fromKey(ShizukuSettings.getIconStyle())
+
     fun currentColorMode(): ColorMode = ColorMode.fromKey(ShizukuSettings.getIconColorMode())
 
     fun applyToTree(
         context: Context,
         group: PreferenceGroup,
         style: Style = current(),
-        colorMode: ColorMode = currentColorMode()
+        colorMode: ColorMode = currentColorMode(),
     ) {
+        var styledCount = 0
         for (i in 0 until group.preferenceCount) {
             val pref = group.getPreference(i)
             if (pref is PreferenceGroup) {
                 applyToTree(context, pref, style, colorMode)
+                // PreferenceCategory (including CollapsiblePreferenceCategory) headers
+                // must never be wrapped in 48dp item icon pills
+                if (pref is androidx.preference.PreferenceCategory) continue
             }
             pref.icon?.let { original ->
                 pref.icon = stylize(context, original, style, colorMode, seedKey = pref.key)
+                styledCount++
             }
         }
+        timber.log.Timber.tag("IconStyleHelper").d(
+            "applyToTree: styled %d icons in group '%s' (style=%s, mode=%s)",
+            styledCount,
+            group.key ?: group.title ?: "root",
+            style,
+            colorMode,
+        )
     }
 
     fun stylize(
@@ -68,7 +86,8 @@ object IconStyleHelper {
         style: Style = current(),
         colorMode: ColorMode = currentColorMode(),
         seedKey: String? = null,
-        insetDp: Int = 4
+        // 24dp icon in a 40dp container, the M3 list leading-icon size (matches the morph shapes).
+        insetDp: Int = 8,
     ): Drawable {
         val mutable = original.mutate()
         return when (style) {
@@ -78,8 +97,12 @@ object IconStyleHelper {
                 val (bgColor, fgColor) = twoToneColors(context, colorMode, seedKey)
                 val bg = pillBackground(context, bgColor)
                 val fg = tinted(mutable, fgColor)
-                val padding = (insetDp * context.resources.displayMetrics.density).toInt()
-                LayerDrawable(arrayOf(bg, InsetDrawable(fg, padding)))
+                val density = context.resources.displayMetrics.density
+                if (bg is MorphShapeDrawable) {
+                    morphLayers(bg, fg, insetDp, density)
+                } else {
+                    LayerDrawable(arrayOf(bg, InsetDrawable(fg, (insetDp * density).toInt())))
+                }
             }
         }
     }
@@ -87,6 +110,34 @@ object IconStyleHelper {
     // The 12dp CardIcon/CardIcon.Droplet style used, so a plain Standard/Outlined vector still
     // renders at its native ~24dp size centered in the 48dp Home card icon slot.
     private const val CARD_ICON_PADDING_DP = 12
+
+    // Settings rows: the M3 list leading-icon container, same as the other shapes (see stylize's
+    // insetDp). Home cards keep their 48dp slot.
+    private const val MORPH_CONTAINER_DP = 40
+    private const val ICON_DP = 24
+
+    /**
+     * A fixed-size shape container with the icon centered on it and sized for that shape (see
+     * [ExpressiveShapes.iconFraction]), so every shape holds its icon the same way. Insetting a
+     * fixed 24dp icon instead let it spill over the dips of flower and star shapes.
+     */
+    private fun morphLayers(
+        bg: MorphShapeDrawable,
+        fg: Drawable,
+        insetDp: Int,
+        density: Float,
+    ): Drawable {
+        val containerDp = if (insetDp >= CARD_ICON_PADDING_DP) ICON_DP + 2 * CARD_ICON_PADDING_DP else MORPH_CONTAINER_DP
+        val iconDp = containerDp * ExpressiveShapes.iconFraction(bg.shapeKey, max = ICON_DP.toFloat() / containerDp)
+        val container = (containerDp * density).toInt()
+        val icon = (iconDp * density).toInt()
+        return LayerDrawable(arrayOf(bg, fg)).apply {
+            setLayerSize(0, container, container)
+            setLayerGravity(0, android.view.Gravity.CENTER)
+            setLayerSize(1, icon, icon)
+            setLayerGravity(1, android.view.Gravity.CENTER)
+        }
+    }
 
     /**
      * Applies the current icon style/color-mode/shape to a Home-screen card's 48dp icon slot.
@@ -106,7 +157,7 @@ object IconStyleHelper {
         original: Drawable,
         seedKey: String,
         style: Style = current(),
-        colorMode: ColorMode = currentColorMode()
+        colorMode: ColorMode = currentColorMode(),
     ) {
         val context = imageView.context
         imageView.background = null
@@ -127,24 +178,39 @@ object IconStyleHelper {
      *   pattern (Hct hue-rotation + MaterialColors.harmonize/getColorRoles) rather than a
      *   hand-picked fixed palette - see IconStyleHelper's audit notes.
      */
-    private fun twoToneColors(context: Context, colorMode: ColorMode, seedKey: String?): Pair<Int, Int> {
-        return when (colorMode) {
+    private var cachedPrimary: Int = 0
+    private val perIconColorCache = arrayOfNulls<Pair<Int, Int>>(HUE_SLOTS)
+
+    /** (container, glyph) colours of a two-tone icon. */
+    fun twoToneColors(
+        context: Context,
+        colorMode: ColorMode,
+        seedKey: String?,
+    ): Pair<Int, Int> =
+        when (colorMode) {
             ColorMode.NONE ->
                 resolveColor(context, R.attr.colorSurfaceVariant) to resolveColor(context, R.attr.colorOnSurfaceVariant)
             ColorMode.UNIFORM ->
                 resolveColor(context, R.attr.colorPrimaryContainer) to resolveColor(context, R.attr.colorOnPrimaryContainer)
             ColorMode.PER_ICON -> {
                 val primary = resolveColor(context, R.attr.colorPrimary)
+                if (primary != cachedPrimary) {
+                    cachedPrimary = primary
+                    java.util.Arrays.fill(perIconColorCache, null)
+                }
                 val slot = if (seedKey.isNullOrEmpty()) 0 else abs(seedKey.hashCode()) % HUE_SLOTS
-                val baseHct = Hct.fromInt(primary)
-                val hue = (baseHct.hue + slot * (360.0 / HUE_SLOTS)) % 360.0
-                val seedColor = Hct.from(hue, baseHct.chroma, baseHct.tone).toInt()
-                val harmonized = MaterialColors.harmonize(seedColor, primary)
-                val roles = MaterialColors.getColorRoles(context, harmonized)
-                roles.accentContainer to roles.onAccentContainer
+                perIconColorCache[slot] ?: run {
+                    val baseHct = Hct.fromInt(primary)
+                    val hue = (baseHct.hue + slot * (360.0 / HUE_SLOTS)) % 360.0
+                    val seedColor = Hct.from(hue, baseHct.chroma, baseHct.tone).toInt()
+                    val harmonized = MaterialColors.harmonize(seedColor, primary)
+                    val roles = MaterialColors.getColorRoles(context, harmonized)
+                    val pair = roles.accentContainer to roles.onAccentContainer
+                    perIconColorCache[slot] = pair
+                    pair
+                }
             }
         }
-    }
 
     /**
      * The Two-Tone pill's background shape, following the same "app personality" dial as
@@ -157,7 +223,10 @@ object IconStyleHelper {
      * setting can still share the same shape, rather than reaching for the static
      * shape_droplet_background drawable directly and drifting out of sync with shape_style.
      */
-    fun pillBackground(context: Context, color: Int): Drawable {
+    fun pillBackground(
+        context: Context,
+        color: Int,
+    ): Drawable {
         if (!ShizukuSettings.isRoundedEdgesEnabled()) {
             return GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
@@ -171,25 +240,30 @@ object IconStyleHelper {
                 setColor(color)
             }
         }
-        return when (ShizukuSettings.getShapeStyle()) {
-            "zen" -> leafDrawable(context, color)
-            "classic" -> GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = 2 * context.resources.displayMetrics.density
-                setColor(color)
+        val morphShape = ShizukuSettings.getIconMorphShape()
+        val offShape = ShizukuSettings.getIconMorphOffShape()
+        if (morphShape != ExpressiveShapes.OFF) return MorphShapeDrawable(color, morphShape, offShape)
+        val density = context.resources.displayMetrics.density
+        // The rounded-square styles draw through the shape engine too, so their containers can
+        // morph and spin like the Expressive shapes. The corner radius stays in dp at any size.
+        val roundedCorner =
+            when (ShizukuSettings.getShapeStyle()) {
+                "zen", "cut" -> null
+                "classic" -> 2f * density
+                "squircle" -> 14f * density
+                else ->
+                    // About 3/8 of the global rounding, so icon tiles scale with the card corners.
+                    (
+                        af.shizuku.manager.utils.CornerScale
+                            .dp(ShizukuSettings.getCornerRoundingOverride()) * 0.375f
+                    ).coerceIn(2f, 20f) * density
             }
-            "squircle" -> GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = 14 * context.resources.displayMetrics.density
-                setColor(color)
-            }
-            "cut" -> cutDrawable(context, color)
-            else -> GradientDrawable().apply { // "modern" (default)
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = 8 * context.resources.displayMetrics.density
-                setColor(color)
-            }
+        if (roundedCorner != null) {
+            // Keyed for a 40dp container until bounds arrive; the drawable refits it to its size.
+            return MorphShapeDrawable(color, ExpressiveShapes.rectKey(roundedCorner / (20f * density)), offShape, roundedCorner)
         }
+        // Zen's leaf and Cut's octagon keep their own drawables; they don't morph.
+        return if (ShizukuSettings.getShapeStyle() == "cut") cutDrawable(context, color) else leafDrawable(context, color)
     }
 
     /**
@@ -200,12 +274,16 @@ object IconStyleHelper {
      * GradientDrawable has no native cut-corner support (only rounded), so this draws the
      * octagon path directly via a small custom Drawable instead.
      */
-    private fun cutDrawable(context: Context, color: Int): Drawable {
+    private fun cutDrawable(
+        context: Context,
+        color: Int,
+    ): Drawable {
         val cutFraction = 0.28f // corner cut as a fraction of the shorter side
-        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            style = android.graphics.Paint.Style.FILL
-            this.color = color
-        }
+        val paint =
+            android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                style = android.graphics.Paint.Style.FILL
+                this.color = color
+            }
         return object : Drawable() {
             private val path = android.graphics.Path()
 
@@ -248,18 +326,26 @@ object IconStyleHelper {
      * cornerRadii values are in pixels (unlike cornerRadius's dp-friendly single value used
      * elsewhere in this file's other branches), hence the explicit density multiplication here.
      */
-    private fun leafDrawable(context: Context, color: Int): Drawable {
+    private fun leafDrawable(
+        context: Context,
+        color: Int,
+    ): Drawable {
         val density = context.resources.displayMetrics.density
         val tight = 4f * density
         val wide = 20f * density
         return GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            cornerRadii = floatArrayOf(
-                tight, tight, // top-left
-                wide, wide,   // top-right
-                tight, tight, // bottom-right
-                tight, tight  // bottom-left
-            )
+            cornerRadii =
+                floatArrayOf(
+                    tight,
+                    tight, // top-left
+                    wide,
+                    wide, // top-right
+                    tight,
+                    tight, // bottom-right
+                    tight,
+                    tight, // bottom-left
+                )
             setColor(color)
         }
     }
@@ -272,18 +358,36 @@ object IconStyleHelper {
      * and insets the foreground icon by [CARD_ICON_PADDING_DP] so it renders at a clean, balanced
      * 24dp centered inside the 48dp pill matching every other card.
      */
-    fun applyToStatusCardIcon(imageView: ImageView, pillColor: Int, tintColor: Int) {
+    fun applyToStatusCardIcon(
+        imageView: ImageView,
+        pillColor: Int,
+        tintColor: Int,
+    ) {
         val context = imageView.context
-        imageView.background = pillBackground(context, pillColor)
+        val pill = pillBackground(context, pillColor)
+        imageView.background = pill
         imageView.imageTintList = ColorStateList.valueOf(tintColor)
-        val padding = (CARD_ICON_PADDING_DP * context.resources.displayMetrics.density).toInt()
+        val slotDp = ICON_DP + 2 * CARD_ICON_PADDING_DP
+        val iconDp =
+            if (pill is MorphShapeDrawable) {
+                slotDp * ExpressiveShapes.iconFraction(pill.shapeKey, max = ICON_DP.toFloat() / slotDp)
+            } else {
+                ICON_DP.toFloat()
+            }
+        val padding = ((slotDp - iconDp) / 2 * context.resources.displayMetrics.density).toInt()
         imageView.setPadding(padding, padding, padding, padding)
     }
 
-    private fun tinted(drawable: Drawable, color: Int): Drawable {
+    private fun tinted(
+        drawable: Drawable,
+        color: Int,
+    ): Drawable {
         drawable.setTintList(ColorStateList.valueOf(color))
         return drawable
     }
 
-    private fun resolveColor(context: Context, attr: Int): Int = context.themeColor(attr)
+    private fun resolveColor(
+        context: Context,
+        attr: Int,
+    ): Int = context.themeColor(attr)
 }

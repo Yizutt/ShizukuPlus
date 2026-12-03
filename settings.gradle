@@ -1,22 +1,23 @@
 pluginManagement {
     repositories {
         google()
-        mavenLocal()
         mavenCentral()
+        mavenLocal()
         maven {
             url = "https://plugins.gradle.org/m2/"
         }
     }
     plugins {
-        id "com.android.application" version "9.0.0"
-        id "com.android.library" version "9.0.0"
-        id "com.google.devtools.ksp" version "2.3.6"
+        id "com.android.application" version "9.5.3"
+        id "com.android.library" version "9.5.3"
+        id "com.google.devtools.ksp" version "2.3.14"
+        id "org.jetbrains.kotlin.plugin.compose" version "2.4.21"
+        id "org.jetbrains.kotlin.plugin.serialization" version "2.4.21"
         id "dev.rikka.tools.autoresconfig" version "1.2.2"
-        id "dev.rikka.tools.materialthemebuilder" version "1.5.1"
+        id "dev.rikka.tools.materialthemebuilder" version "1.6.0"
         id "dev.rikka.tools.refine" version "4.4.0"
-        id "io.sentry.android.gradle" version "6.2.0" apply false
-        id "com.diffplug.spotless" version "6.25.0"
-        id "com.mikepenz.aboutlibraries.plugin" version "11.6.3"
+        id "io.sentry.android.gradle" version "6.27.0" apply false
+        id "com.diffplug.spotless" version "8.12.0"
     }
 
 }
@@ -24,18 +25,19 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
-        mavenLocal()
         mavenCentral()
+        mavenLocal()
         maven {
             url = "https://jitpack.io"
             content {
                 includeGroup("com.github.topjohnwu.libsu")
+                includeGroup("com.github.Dimezis")
             }
         }
     }
 }
 
-include ":server", ":starter", ":shell", ":manager", ":common", ":database", ":compat", ":app-process"
+include ":server", ":starter", ":shell", ":manager", ":common", ":database", ":compat", ":dhizuku-compat", ":app-process"
 include ":core:ui"
 project(":core:ui").projectDir = file("core/ui")
 
@@ -52,6 +54,18 @@ if (propFile.canRead()) {
             root = props["api.dir"]
         }
     }
+}
+
+// The API modules live in the api/ git submodule. Without it Gradle fails with "Configuring
+// project ':rish' without an existing directory"; say what to do instead.
+// GitHub's automatic dependency submission checks the repo out without submodules and can't be
+// told otherwise, so on CI fetch it here (it's public) instead of failing every run.
+if (!file("$root${File.separator}api").isDirectory() && root == "api" && System.getenv("GITHUB_ACTIONS") == "true") {
+    def fetch = ["git", "submodule", "update", "--init", "--recursive"].execute(null, settingsDir)
+    fetch.waitForProcessOutput(System.out, System.err)
+}
+if (!file("$root${File.separator}api").isDirectory()) {
+    throw new GradleException("The api submodule is missing. Run: git submodule update --init --recursive")
 }
 
 include ":aidl"

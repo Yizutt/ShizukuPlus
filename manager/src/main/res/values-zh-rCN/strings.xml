@@ -1,52 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="server_uptime">服务器运行时间</string>
+    <string name="active_connections">活动连接</string>
+    <string name="server_memory_usage">服务器内存占用</string>
+    <string name="server_memory_uncapped">无上限</string>
+    <string name="server_clients_connected">已连接 %1$d 个应用</string>
     <!-- To translators: you can leave your here -->
+    <string name="translation_url">https://github.com/thejaustin/ShizukuPlus</string>
+    <!-- UI Settings - Expressive -->
+    <string name="settings_expressive_shapes">表现力图标形状</string>
+    <string name="settings_expressive_shapes_summary">为图标使用不对称的叶片与水滴形状</string>
+    <string name="settings_expressive_animations">弹性动画</string>
+    <string name="settings_expressive_animations_summary">启用 M3 弹性预测性返回与拖拽缩放</string>
+    <string name="settings_icon_style">图标样式</string>
+    <string name="settings_shape_style">容器形状样式</string>
+    <string name="settings_animation_intensity">动画强度</string>
+    <!-- UI Settings - Display -->
+    <string name="settings_edge_to_edge">边到边布局</string>
+    <string name="settings_blur_ui">毛玻璃效果</string>
+    <!-- UI Settings - One UI Theme -->
+    <string name="settings_oneui_theme">One UI 风格</string>
+    <string name="settings_oneui_theme_summary">匹配三星 One UI 的设计语言——更大的圆角与粗体排版。颜色不受影响；如需改色请使用上方的 Material You 或自定义强调色。</string>
+    <string name="settings_one_handed_mode">单手模式</string>
+    <string name="settings_one_handed_mode_summary">将交互内容下移，方便拇指触达</string>
+    <!-- UI Settings - Typography & Layout -->
+    <string name="settings_bold_typography">粗体排版</string>
+    <string name="settings_expanded_headers">展开式分组标题</string>
+    <!-- UI Settings - Corner Rounding -->
+    <string name="settings_corner_rounding_override">圆角半径</string>
+    <string-array name="icon_styles">
+        <item>标准（填充）</item>
+        <item>描边</item>
+        <item>双色调</item>
+    </string-array>
+    <string name="home_edit_mode_banner">长按并拖动卡片以自定义首页布局</string>
+    <string name="settings_icon_color_mode">双色调图标颜色</string>
+    <string name="settings_icon_color_mode_summary">双色调图标背景的着色方式</string>
+    <string-array name="icon_color_modes">
+        <item>无色（单色）</item>
+        <item>全部相同颜色</item>
+        <item>每个图标不同颜色</item>
+    </string-array>
+    <string-array name="shape_styles">
+        <item>禅意（叶片/水滴）</item>
+        <item>现代（Material 3）</item>
+        <item>经典（Material 2）</item>
+        <item>有机（方圆形）</item>
+        <item>切割（棱角）</item>
+    </string-array>
+    <string-array name="animation_intensities">
+        <item>无</item>
+        <item>轻微</item>
+        <item>标准</item>
+        <item>表现力</item>
+    </string-array>
     <!-- Home - Status -->
     <string name="home_status_service_is_running">%1$s 正在运行</string>
     <string name="home_status_service_not_running">%1$s未运行</string>
-    <string name="home_status_service_version">版本 %2$s，%1$s</string>
-    <string name="home_status_service_version_update"><![CDATA[版本 %2$s，%1$s<br>再次启动来升级到版本 %3$s]]></string>
+    <string name="home_status_service_not_running_summary">%1$s 已停止</string>
     <string name="home_status_service_user_root">root</string>
     <string name="home_status_service_user_adb">adb</string>
-    
-    <!-- Shizuku+ Strings -->
-    <string name="settings_shizuku_plus_features">Shizuku+ 功能</string>
-    <string name="settings_plus_category_performance">性能与加速</string>
-    <string name="settings_plus_category_network">网络与隐私</string>
-    <string name="settings_plus_category_intelligence">智能与连续性</string>
-    <string name="settings_plus_category_developer">开发者选项 (实验性)</string>
-    <string name="settings_vector">矢量加速</string>
-    <string name="settings_vector_summary">系统操作的实验性原生执行。</string>
-    <string name="settings_experimental_root">实验性 Root 兼容性</string>
-    <string name="settings_experimental_root_summary">setprop、mount 和 SELinux 的功能解决方法。</string>
-    <string name="settings_spoof_device">模拟设备身份</string>
-    <string name="settings_spoof_device_summary">为系统属性查询返回通用设备身份。</string>
-    <string name="settings_spoof_target">目标设备</string>
-    <string name="settings_on_device_adb_tcp">设备内 ADB over TCP</string>
-    <string name="settings_on_device_adb_tcp_summary">直接在设备上启用 ADB TCP 模式（端口 5555）。需要 root。</string>
-    <string name="settings_force_start_wadb">绕过 WADB 的 Wi-Fi 检查</string>
-    <string name="settings_force_start_wadb_summary">即使 Wi-Fi 断开也尝试启动 Shizuku。</string>
-    <string name="settings_version">版本</string>
-    <string name="settings_developer_options_revealed">开发者选项已开启！</string>
-    <string name="settings_developer_options_click_more">再点击 %d 次以开启开发者选项。</string>
-    <string name="settings_activity_log_clear">清除日志</string>
-    
-    <string name="root_hub_title">Root 兼容性中心</string>
-    <string name="root_hub_global_config_title">全局 SU 设置</string>
-    <string name="root_hub_global_config_desc">所有应用均使用此路径。自动设置将尝试为您配置支持的应用。</string>
-    <string name="root_hub_setup_all">全部设置</string>
-    <string name="root_hub_setup_all_success">已尝试对所有兼容应用进行自动设置。</string>
-    <string name="root_hub_device_identity_title">设备身份</string>
-    <string name="root_hub_device_identity_real">真实: %s</string>
-    <string name="root_hub_device_identity_spoofed">模拟: %s</string>
-    <string name="root_hub_device_identity_none">无 (显示真实设备)</string>
-    
-    <string name="doctor_check_secure_settings">安全设置: ^1</string>
+    <!-- %2$s is the Shizuku service API version (e.g. 13.6), not the app version. -->
+    <string name="home_status_service_version">版本 %2$s，%1$s</string>
+    <string name="home_status_service_version_update"><![CDATA[版本 %2$s，%1$s<br>再次启动来升级到版本 %3$s]]></string>
     <!-- Home - Adb -->
     <string name="home_adb_title"><![CDATA[通过连接电脑启动（使用 adb）]]></string>
     <string name="home_adb_description"><![CDATA[对于没有 root 的设备需要借助 adb 来启动 Shizuku（需要连接电脑）。这个过程每次设备重新启动后需要重新进行。请<b><a href=\"%1$s\">阅读帮助</a></b>。]]></string>
     <string name="home_adb_button_view_help">阅读帮助</string>
     <string name="home_adb_button_view_command">查看指令</string>
+    <string name="home_adb_description_active"><![CDATA[Shizuku+ 已通过电脑 ADB 激活。设备重启后请重新运行命令以重新连接。请<b><a href=\"%1$s\">阅读帮助</a></b>。]]></string>
     <string name="home_adb_dialog_view_command_message"><![CDATA[<font face="monospace">%1$s</font><br><br>* 还有一些其他注意事项，请确认你已阅读帮助。]]></string>
     <string name="home_adb_dialog_view_command_copy_button">复制</string>
     <string name="home_adb_dialog_view_command_button_send">发送</string>
@@ -55,12 +77,19 @@
     <string name="home_wireless_adb_description"><![CDATA[在 Android 11 或更高版本上，您可以直接从您的设备启用无线调试并启动 Shizuku，无需连接到计算机。<p>请先查看分步骤指南。]]></string>
     <string name="home_wireless_adb_description_pre_11"><![CDATA[在 Android 11 之前，需要连接到计算机才能启用无线调试。]]></string>
     <string name="home_wireless_adb_view_guide_button">分步骤指南</string>
+    <string name="home_wireless_adb_button_reconnect">重新连接</string>
+    <string name="home_wireless_adb_description_active"><![CDATA[Shizuku+ 正在通过无线调试运行。如果连接中断，请点按“重新连接”。]]></string>
+    <string name="home_layout_sim_adb">ADB</string>
     <!-- Adb -->
     <string name="dialog_adb_discovery">正在搜索无线调试服务</string>
-    <string name="dialog_adb_discovery_message">请在“开发者选项”中启用“无线调试”功能。当网络变化时“无线调试”会被自动禁用。
-        \n
-        \n注意：请不要禁用“开发者选项”或“USB 调试”，否则 Shizuku 会被停止。</string>
+    <string name="dialog_adb_discovery_message">请在“开发者选项”中启用“无线调试”功能。当网络变化时“无线调试”会被自动禁用。\n\n注意：请不要禁用“开发者选项”或“USB 调试”，否则 Shizuku 会被停止。</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">如果一直搜索，请尝试禁用并启用“无线调试”。</string>
+    <string name="dialog_adb_wifi_disconnected_warning"><![CDATA[<b>Wi-Fi 未连接。</b><br>Android 无法通过移动数据（5G/LTE）发现无线调试。]]></string>
+    <string name="dialog_adb_hotspot_tip"><![CDATA[💡 <b>提示：</b>开启手机的<b>移动热点</b>，即可在没有 Wi-Fi 网络时启用无线调试，或通过本地端口 5555 连接。]]></string>
+    <string name="dialog_adb_samsung_hotspot_warning"><![CDATA[💡 <b>三星提示：</b>One UI 在移动热点开启时会禁用无线调试。请连接其他设备的 Wi-Fi 热点（离线也可以），或用 USB 执行一次 <code>adb tcpip 5555</code>。]]></string>
+    <string name="dialog_adb_open_hotspot">移动热点设置</string>
+    <string name="dialog_adb_probing_loopback">正在检查本地端口（127.0.0.1:5555）…</string>
+    <string name="dialog_adb_loopback_found">在端口 %1$d 上发现可用的 ADB 服务！正在连接…</string>
     <string name="dialog_adb_port">端口号</string>
     <string name="dialog_adb_invalid_port">端口号是一个 1 至 65535 的整数。</string>
     <string name="adb_pairing">配对</string>
@@ -68,123 +97,448 @@
     <string name="dialog_adb_pairing_discovery">正在搜索配对服务</string>
     <string name="dialog_adb_pairing_paring_code">配对码</string>
     <string name="paring_code_is_wrong">配对码错误。</string>
-    <string name="cannot_connect_port">无法连接到无线调试服务。\n\n请确保将 Shizuku 添加到所有防火墙、广告拦截器、VPN
-        或类似可能限制网络访问的应用程序中的白名单。</string>
-    <string name="dialog_wireless_adb_not_enabled">无线调试未启用。
-        \n请注意，在 Android 11 之前，要启用无线调试必须连接电脑。</string>
+    <string name="cannot_connect_port">无法连接到无线调试服务。\n\n请确保将 Shizuku 添加到所有防火墙、广告拦截器、VPN 或类似可能限制网络访问的应用程序中的白名单。</string>
+    <string name="dialog_wireless_adb_not_enabled">无线调试未启用。\n请注意，在 Android 11 之前，要启用无线调试必须连接电脑。</string>
     <string name="dialog_usb_debugging_not_enabled">USB调试未启用。\n请在“开发者选项”中启用它。</string>
-    <string name="dialog_adb_pairing_message">请按照以下步骤开始配对：\n- 打开“开发者选项”\n- 启用“USB调试”和“无线调试”\n-
-        点击“无线调试”左侧\n- 点击“使用配对码配对设备”\n- 在通知栏中输入配对码</string>
-    <string name="dialog_adb_pairing_accessibility_permission">在 Android 14上，安装/更新Shizuku 软件包安装程序撤销了
-        ^1 权限，这是启用配对辅助辅助功能所必需的。\n\n要授予它，请运行以下ADB 命令：\n\n^2\n\n运行命令后， 您可以继续配对。\n\n注意：您可以通过 ADB
-        安装/更新Shizuku 来绕过此操作。</string>
-    <string name="dialog_adb_pairing_accessibility_enable">请启用辅助功能服务以开始配对过程。这将使 Shizuku
-        能够检测到配对码。\n\n辅助功能服务将在找到配对码后或1分钟后关闭以节省电量。</string>
-    <string name="dialog_adb_pairing_accessibility_navigate">请按照以下步骤开始配对：\n- 进入“开发者选项”\n-
-        启用“USB调试”和“无线调试”\n- 点击“无线调试”左侧\n- 点击“使用配对码配对设备”。Shizuku 将自动检测配对码。</string>
+    <string name="dialog_adb_pairing_message">请按照以下步骤开始配对：\n- 打开“开发者选项”\n- 启用“USB调试”和“无线调试”\n- 点击“无线调试”左侧\n- 点击“使用配对码配对设备”\n- 在通知栏中输入配对码</string>
+    <!-- Service Doctor -->
+    <string name="snackbar_samsung_auto_blocker">三星自动拦截器可能会在 One UI 7/8 上阻止 ADB。请检查安全设置。</string>
+    <string name="snackbar_action_check">检查</string>
+    <string name="doctor_check_accessibility">ADB 配对无障碍服务</string>
+    <string name="doctor_check_samsung_autoblocker">三星自动拦截器</string>
+    <string name="doctor_check_samsung_max_restrictions">最高限制（One UI 8+）</string>
+    <string name="doctor_check_secondary_user">次要用户 / 安全文件夹</string>
+    <string name="doctor_check_phantom_process">幽灵进程杀手</string>
+    <string name="doctor_check_su_bridge_a16">SU 桥接（Android 16+ ADB）</string>
+    <string name="doctor_status_manual_check">需手动检查</string>
+    <string name="doctor_status_detected">已检测到</string>
+    <string name="doctor_status_fix_available">可修复</string>
+    <string name="doctor_status_autoblocker_on">已启用（请关闭）</string>
+    <string name="doctor_status_samsung_max_restrictions_on">已启用（必须关闭）</string>
+    <string name="doctor_status_su_bridge_path_set">已设置导出路径</string>
+    <string name="doctor_status_su_bridge_no_path">未配置导出路径</string>
+    <string name="doctor_tip_oneui8_max_restrictions">One UI 8+：自动拦截器中的「最高限制」会禁用 ADB。请关闭后再使用 Shizuku。</string>
+    <string name="doctor_tip_su_bridge_a16">Android 16+ 限制了 ADB shell 对 /data/local/tmp 的写入。请打开 Root 兼容中心并点按「导出」，以设置适用于你设备的 SU 桥接路径。</string>
+    <string name="doctor_tip_samsung_autoblocker"><b>三星自动拦截器</b>：请确保它处于<b>关闭</b>状态，或「最高限制」已禁用。它会在 One UI 7/8+ 上静默阻止 ADB 命令。</string>
+    <string name="doctor_tip_oneui_connectivity"><b>One UI 7/8 连接性</b>：如果无线配对失败，请尝试用<b>分屏模式</b>同时打开 Shizuku+ 与开发者选项。</string>
+    <string name="doctor_tip_s22_ultra"><b>S22 Ultra 提示</b>：如果连接频繁断开，请拨号 `*#0808#` 并选择 `MTP + ADB`，以获得稳定的 ADB 连接。</string>
+    <string name="doctor_tip_secure_folder"><b>检测到安全文件夹</b>：Shizuku+ 在主用户（所有者）下运行效果最佳。在安全文件夹或工作资料中运行，可能需要先从主用户启动服务。</string>
+    <string name="doctor_tip_phantom_process"><b>幽灵进程杀手</b>：如果执行过多命令，Android 12-15+ 可能会终止 Shizuku+。「修复」按钮会尝试关闭该限制。</string>
+    <string name="doctor_tip_samsung_optimization"><b>三星自动优化</b>：请在设备维护中关闭「自动重启」，以免 Shizuku+ 在夜间被终止。</string>
+    <string name="doctor_tip_samsung_sleeping"><b>三星休眠应用</b>：点按修复会直接打开<b>「永不休眠的应用」</b>列表。点按 <b>+</b> 按钮并添加 Shizuku+，以免三星冻结后台服务。</string>
+    <string name="doctor_tip_s22_ultra_exynos"><b>S22 Ultra（Exynos）</b>：如果服务响应迟缓，请尝试在设备维护 &gt; 内存中关闭<b>「RAM Plus」</b>。</string>
+    <string name="doctor_tip_s22_ultra_snapdragon"><b>S22 Ultra（骁龙）</b>：请确保在快捷设置中启用「增强处理」，以获得最大的命令吞吐量。</string>
+    <string name="doctor_system_well_configured">你的系统似乎已为 Shizuku+ 配置良好。</string>
+    <!-- Root Compatibility -->
+    <string name="su_bridge_other_detected_apps">其他检测到的 Root 应用</string>
+    <string name="su_bridge_installed_root_app">已安装的 Root 应用</string>
+    <string name="su_bridge_suggested_root_app">建议的 Root 应用</string>
+    <!-- Shell Tutorial -->
+    <string name="terminal_tutorial_export_summary">将这些文件（%1$s、%2$s、%3$s 和 %4$s）导出到新文件夹。</string>
+    <string name="terminal_tutorial_copy_summary">这会把导出的文件复制到终端应用的私有存储。你也可以在 <font face="monospace">.bashrc</font> 或 <font face="monospace">.zshrc</font> 中为 %1$s、%2$s 和 %3$s 添加别名。</string>
+    <string name="terminal_tutorial_run_command">sh /path/to/%1$s</string>
+    <string name="terminal_tutorial_run_plus_command">sh /path/to/plus [command]</string>
+    <!-- Adb Pairing Dialog -->
+    <string name="adb_pairing_searching">正在搜索配对服务…</string>
+    <string name="adb_pairing_status_pairing">正在与设备配对…</string>
+    <string name="adb_pairing_status_failed">配对失败。</string>
+    <!-- App Management -->
+    <string name="dialog_adb_pairing_accessibility_enable">请启用辅助功能服务以开始配对过程。这将使 Shizuku 能够检测到配对码。\n\n辅助功能服务将在找到配对码后或1分钟后关闭以节省电量。</string>
+    <string name="dialog_adb_pairing_accessibility_navigate">请按照以下步骤开始配对：\n- 进入“开发者选项”\n- 启用“USB调试”和“无线调试”\n- 点击“无线调试”左侧\n- 点击“使用配对码配对设备”。Shizuku 将自动检测配对码。</string>
     <string name="adb_pairing_requires_multi_window">请先进入分屏（多窗口）模式。</string>
     <string name="adb_pairing_requires_multi_window_reason">系统要求配对对话框始终可见。只有使用分屏模式才能让此应用和系统对话框同时可见。</string>
     <string name="adb_error_key_store">无法生成无线调试密钥。\n这可能是因为此设备的密钥库机制已损坏。</string>
-    <string name="adb_stopping_tcp">关闭 TCP 端口</string>
     <string name="adb_error_stop_tcp">通过 TCP 停止 ADB 失败</string>
     <string name="adb_pair_required">请先进行配对步骤。</string>
     <string name="enable">启用</string>
     <string name="development_settings">开发者选项</string>
     <string name="notification_settings">通知设置</string>
-    <string name="adb_pairing_tutorial_title">将 Shizuku 与您的设备配对</string>
     <string name="adb_pairing_tutorial_content_notification">一条来自 Shizuku 的通知将帮助您完成配对。</string>
     <string name="adb_pairing_tutorial_content_steps">进入“开发者选项”，然后启用“USB调试”和“无线调试”。</string>
-    <string name="adb_pairing_tutorial_content_enter_pairing_code">
-        点击“无线调试”左侧，然后点击“使用配对码配对设备”。输入通知中的代码以完成配对。</string>
-    <string name="adb_pairing_tutorial_content_notification_blocked">配对过程需要您与 Shizuku 的通知交互。请允许
-        Shizuku 发布通知。</string>
-    <string name="adb_pairing_tutorial_content_miui">MIUI
-        用户可能需要在系统设置中从“通知管理”-“通知显示设置”将通知样式切换为“原生样式”。</string>
+    <string name="adb_pairing_tutorial_content_enter_pairing_code">点击“无线调试”左侧，然后点击“使用配对码配对设备”。输入通知中的代码以完成配对。</string>
+    <string name="adb_pairing_tutorial_content_notification_blocked">配对过程需要您与 Shizuku 的通知交互。请允许 Shizuku 发布通知。</string>
+    <string name="adb_pairing_tutorial_content_miui">MIUI 用户可能需要在系统设置中从“通知管理”-“通知显示设置”将通知样式切换为“原生样式”。</string>
     <string name="adb_pairing_tutorial_content_miui_2">否则，您可能无法输入通知中的配对码。</string>
     <string name="adb_pairing_tutorial_content_finish">回到 Shizuku 并启动 Shizuku。</string>
     <string name="adb_pairing_tutorial_content_network">Shizuku 需要访问本地网络。这受网络权限控制。</string>
-    <string name="adb_pairing_tutorial_content_network_limation_not_foreground">某些系统（例如
-        MIUI）会禁止应用在不可见时访问网络，即使该应用使用了前台服务。请在这些系统上为 Shizuku 关闭电池优化功能。</string>
+    <string name="adb_pairing_tutorial_content_network_limation_not_foreground">某些系统（例如 MIUI）会禁止应用在不可见时访问网络，即使该应用使用了前台服务。请在这些系统上为 Shizuku 关闭电池优化功能。</string>
     <!-- Home - Root -->
     <string name="home_root_title"><![CDATA[启动（针对已 root 设备）]]></string>
+    <string name="home_samsung_system_uid_title"><![CDATA[启动（三星系统 UID）]]></string>
     <string name="home_root_description"><![CDATA[如果您正在使用 Magisk，可以尝试使用 %1$s。对于 root 用户，它最终会取代 Shizuku。请注意，现有应用程序需要稍作修改才能使用 %2$s。]]></string>
+    <string name="home_root_description_samsung"><![CDATA[通过三星系统 UID 提权方式运行，无需 Magisk 或 Root——Shizuku+ 使用三星设备上内置的系统特权账户。]]></string>
     <string name="home_root_button_start">启动</string>
     <string name="home_root_button_restart">重新启动</string>
     <!-- Home - Application management -->
     <string name="home_app_management_title">应用管理</string>
     <plurals name="home_app_management_authorized_apps_count">
-        <item quantity="one"><![CDATA[已授权 %d 个应用]]></item>
         <item quantity="other"><![CDATA[已授权 %d 个应用]]></item>
     </plurals>
     <string name="home_app_management_view_authorized_apps"><![CDATA[点按以管理授权的应用]]></string>
     <string name="home_app_management_empty">已请求或声明 Shizuku 权限的应用将显示在此处。</string>
     <!-- Home - Automation -->
-    <string name="home_automation_title">使用自动化应用程序控制 Shizuku</string>
-    <string name="home_automation_description">Tasker 和 MacroDroid 等应用可以发送 Intent 来自动启动/停止 Shizuku。</string>
+    <string name="home_automation_title">使用自动化应用控制 Shizuku+</string>
+    <string name="home_automation_description">Tasker 和 MacroDroid 等应用可以发送 Intent 来自动启动/停止 Shizuku+。</string>
+    <string name="home_automation_description_device_restriction">要在你的设备上使用启动 intent，你需要先通过电脑运行 %1$s 来启用 ADB over TCP。</string>
     <string name="home_automation_button_view_intents">查看意图</string>
-    <string name="home_automation_dialog_label_action">动作</string>
-    <string name="home_automation_dialog_label_package">包名</string>
-    <string name="home_automation_dialog_label_class">类名</string>
-    <string name="home_automation_dialog_label_target">目标</string>
+    <string name="home_automation_bottom_sheet_intents">Intent</string>
+    <string name="home_automation_bottom_sheet_label_action">操作</string>
+    <string name="home_automation_bottom_sheet_label_package">包名</string>
+    <string name="home_automation_bottom_sheet_label_target">目标</string>
+    <string name="home_automation_bottom_sheet_label_extras">附加参数</string>
+    <string name="home_automation_regenerate_token">重新生成令牌？</string>
+    <string name="home_automation_regenerate_token_message">你需要使用新令牌重新配置 intent。</string>
+    <string name="home_automation_token_encrypt_failed">无法保护令牌 — 请重试</string>
     <!-- Home - Learn more -->
     <string name="home_learn_more_title">开发者指南</string>
     <string name="home_learn_more_description">了解如何使用 Shizuku 开发</string>
     <!-- Home - Adb permissions limited -->
     <string name="home_adb_is_limited_title">您需要进行额外的步骤</string>
-    <string name="home_adb_is_limited_description">您的设备制造商限制了 adb 的权限，使用 Shizuku
-        的应用无法正常工作。\n\n通常，在“开发者选项”中调整一些选项即可解除此限制。请阅读帮助来了解具体的操作方式。\n\n您可能需要重新启动 Shizuku 以使操作生效。</string>
+    <string name="home_adb_is_limited_description">您的设备制造商限制了 adb 的权限，使用 Shizuku 的应用无法正常工作。\n\n通常，在“开发者选项”中调整一些选项即可解除此限制。请阅读帮助来了解具体的操作方式。\n\n您可能需要重新启动 Shizuku 以使操作生效。</string>
+    <!-- Application management - context menu -->
+    <string name="app_management_context_open_app">打开应用</string>
+    <string name="app_management_context_app_info">应用信息</string>
+    <string name="app_management_context_grant">授予权限</string>
+    <string name="app_management_context_revoke">撤销权限</string>
+    <string name="app_management_context_hide">从列表中隐藏</string>
+    <string name="app_management_no_launcher">此应用没有启动器</string>
+    <string name="app_management_package_copied">已复制包名</string>
+    <string name="app_management_log_permission_toggle">切换权限：%s</string>
+    <string name="app_management_hidden">应用已隐藏</string>
+    <string name="app_management_selected">已选择 %d 项</string>
+    <string name="app_management_undo">撤销</string>
+    <!-- Application management - search / filter / sort -->
+    <string name="app_management_hint_search">搜索应用…</string>
+    <string name="app_management_filter_all">全部</string>
+    <string name="app_management_filter_granted">已授予</string>
+    <string name="app_management_filter_denied">已拒绝</string>
+    <string name="app_management_filter_hidden">已隐藏</string>
+    <string name="app_management_action_sort">排序</string>
+    <string name="app_management_action_hidden_apps">隐藏的应用</string>
+    <string name="app_management_sort_a_to_z">名称（A–Z）</string>
+    <string name="app_management_sort_last_installed">最近安装</string>
+    <string name="app_management_sort_last_updated">最近更新</string>
     <!-- Application management -->
     <string name="app_management_dialog_adb_is_limited_title">adb 权限受限</string>
     <string name="app_management_dialog_adb_is_limited_message"><![CDATA[这极有可能是你的设备制造商限制了 adb 的权限。<p><b><a href="%1$s">此文档</a></b>中可能有针对你的系统的解决方案。]]></string>
     <string name="app_management_item_summary_requires_root">* 需要以 root 执行的 Shizuku</string>
+    <string name="app_management_item_summary_partial_root">⚠ 部分支持 — 部分功能仍需带 root 的 Shizuku</string>
     <string name="app_management_toggle_all">切换全部</string>
+    <string name="app_management_bulk_grant">授予所选</string>
+    <string name="app_management_bulk_revoke">撤销所选</string>
+    <string name="app_management_bulk_hide">隐藏所选</string>
+    <string name="app_management_bulk_select_all">全选</string>
     <!-- Terminal -->
-    <string name="home_terminal_title">在终端应用中使用 Shizuku</string>
-    <string name="home_terminal_description">通过 Shizuku 在终端应用程序中运行 shell 命令</string>
+    <string name="home_terminal_title">在终端应用中使用 Shizuku+</string>
+    <string name="home_terminal_description">通过 Shizuku+ 在终端应用中运行 shell 命令</string>
     <string name="terminal_tutorial_miui">用户反映 MIUI 破坏了导出功能所使用的存储访问框架。</string>
     <string name="terminal_tutorial_miui_2">如果您使用的是 MIUI 系统，则可能需要从 Shizuku 的 APK 的 assets 文件夹中提取该文件。</string>
     <string name="terminal_tutorial_1">将文件导出到新文件夹。</string>
     <string name="terminal_tutorial_1_description">将导出两个文件： %1$s 和 %2$s。如果所选文件夹中已存在这些文件，则会将其删除。</string>
     <string name="terminal_export_files">导出文件</string>
     <string name="terminal_tutorial_2">使用终端应用程序将文件复制到其私有文件目录。</string>
-    <string name="terminal_tutorial_2_description">提示：如果你的终端应用程序的主目录（~）位于私有文件目录中，将文件放在那里就可以直接运行 %1$s
-        而无需输入路径。\n\n否则，你可以在终端应用程序的 %3$s 配置文件中为 %2$s 创建一个别名。</string>
+    <string name="terminal_tutorial_2_description">提示：如果你的终端应用程序的主目录（~）位于私有文件目录中，将文件放在那里就可以直接运行 %1$s 而无需输入路径。\n\n否则，你可以在终端应用程序的 %3$s 配置文件中为 %2$s 创建一个别名。</string>
     <string name="terminal_tutorial_3">使用以下命令打开 shell：</string>
     <string name="rish_description"><![CDATA[使用 %1$s，您可以在任何终端应用程序中运行 shell 命令。<p>点击了解更多使用方法。]]></string>
+    <!-- Settings — swipe customisation -->
+    <string name="settings_action_none">无</string>
+    <string name="settings_action_open_app">打开应用</string>
+    <string name="settings_action_app_info">应用信息</string>
+    <string name="settings_action_toggle_permission">切换权限</string>
+    <string name="settings_action_hide_from_list">从列表中隐藏</string>
+    <!-- Settings — long-press customisation -->
+    <string name="settings_lp_category_summary">选择在管理列表中长按应用时显示的操作。若只启用一项，则会直接触发——不显示菜单。</string>
+    <string name="settings_lp_open_app">打开应用</string>
+    <string name="settings_lp_app_info">应用信息</string>
+    <string name="settings_lp_toggle_permission">切换 Shizuku 权限</string>
+    <string name="settings_lp_hide_from_list">从列表中隐藏</string>
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">欢迎使用 Shizuku+</string>
+    <string name="onboarding_welcome_desc">功能增强的 Shizuku，带来强大的应用管理能力。滑动手势、快捷操作与可定制体验，尽在一处。</string>
+    <string name="onboarding_swipe_title">默认手势</string>
+    <string name="onboarding_swipe_desc">默认情况下，在应用管理列表中右滑可打开应用，左滑可查看其系统设置页面。</string>
+    <string name="onboarding_gestures_title">自定义手势</string>
+    <string name="onboarding_gestures_desc">你可以在设置中完全自定义这些滑动操作。可选择打开应用、应用信息、切换权限或从列表中隐藏。</string>
+    <string name="onboarding_longpress_title">定制体验</string>
+    <string name="onboarding_longpress_desc">选择长按应用时显示的操作，或启用诸如 Dhizuku 模式等 Shizuku+ 专属功能。</string>
+    <string name="onboarding_next">下一步</string>
+    <string name="onboarding_skip">跳过</string>
+    <string name="onboarding_get_started">开始使用</string>
+    <string name="onboarding_setup_title">启动 Shizuku+</string>
+    <string name="onboarding_setup_desc">选择在此设备上启动 Shizuku+ 的方式。你也可以稍后在主界面完成。</string>
+    <string name="onboarding_setup_running">Shizuku+ 正在运行</string>
+    <string name="onboarding_setup_later">我稍后再做</string>
+    <string name="onboarding_setup_wadb_desc">Android 11+，无需电脑。使用无线调试。</string>
+    <string name="onboarding_setup_root_desc">你的设备已 root。以 root 权限启动 Shizuku。</string>
+    <string name="onboarding_setup_adb_desc">适用于任何设备。从电脑运行一条 ADB 命令即可开始。</string>
+    <string name="onboarding_layout_nav_title">首页与导航</string>
+    <string name="onboarding_layout_nav_desc">定制你的日常操作空间。拖动首页卡片调整顺序，或使用悬浮胶囊导航栏。</string>
+    <string name="onboarding_floating_nav_title">悬浮导航栏</string>
+    <string name="onboarding_floating_nav_desc">滚动时自动隐藏的胶囊式底栏</string>
+    <string name="onboarding_activity_log_title">首页历史记录</string>
+    <string name="onboarding_activity_log_desc">一目了然地查看最近的启动与应用激活记录</string>
+    <string name="onboarding_security_doctor_title">网络护盾与服务诊断</string>
+    <string name="onboarding_security_doctor_desc">自动双栈防护可在不受信任的 Wi-Fi 上保护你正在使用的调试端口，同时服务诊断会监控后台健康状态。</string>
+    <string name="onboarding_network_guard_title">网络信任护盾</string>
+    <string name="onboarding_network_guard_desc">在开放或不受信任的网络上阻止启动 TCP</string>
+    <string name="onboarding_watchdog_title">看门狗后台保活</string>
+    <string name="onboarding_watchdog_desc">服务被杀后自动修复并重新唤醒</string>
+    <string name="onboarding_take_tour">功能导览</string>
+    <string name="onboarding_take_tour_summary">探索全新的 M3 表现力外观、首页布局与网络信任护盾</string>
+    <!-- Swipe hint overlay -->
+    <string name="swipe_hint_title">滑动手势</string>
+    <string name="swipe_hint_right">右滑执行快捷操作</string>
+    <string name="swipe_hint_left">左滑执行快捷操作</string>
+    <!-- App Name & Icon Customization / Camouflage (Issue #615) -->
+    <string name="app_name_classic">Shizuku</string>
+    <string name="app_name_system">系统服务</string>
+    <string name="app_name_tools">工具</string>
+    <string name="app_name_files">文件</string>
+    <string name="app_name_notes">笔记</string>
+    <string name="settings_app_icon_name_title">应用图标与名称</string>
+    <string name="settings_app_icon_name_summary">自定义启动器图标与应用名称</string>
+    <string name="settings_show_home_cards_outline">首页卡片边框</string>
+    <string name="settings_show_home_cards_outline_summary">在首页卡片周围显示细微描边</string>
     <!-- Settings -->
     <string name="settings_title">设置</string>
-    <string name="settings_behavior">行为</string>
     <string name="settings_start_on_boot">自启动</string>
     <string name="settings_start_on_boot_summary">需要 Android 11 或更高版本或 root 权限</string>
-    <string name="settings_start_on_boot_bug">由于 Android 11-12
-        中的一个漏洞，无线调试不会记住任何授权网络。\n\n每次重启时，当授权对话框弹出时，点击“允许”重新授权网络。</string>
+    <string name="settings_start_on_boot_bug">由于 Android 11-12 中的一个漏洞，无线调试不会记住任何授权网络。\n\n每次重启时，当授权对话框弹出时，点击“允许”重新授权网络。</string>
     <string name="settings_use_system_color">使用系统主题颜色</string>
-    <string name="settings_watchdog">Watchdog</string>
-    <string name="settings_watchdog_summary">如果 Shizuku 崩溃，则自动重启</string>
-    <string name="settings_tcp_mode">TCP 模式</string>
-    <string name="settings_tcp_mode_summary">"允许 Shizuku 在没有 Wi-Fi 的情况下重启。（Shizuku 必须在重启后启动过一次）"</string>
+    <string name="settings_watchdog">看门狗</string>
+    <string name="settings_watchdog_summary">在崩溃或意外停止后自动重启 Shizuku+。当底层网络断开时（例如使用 RNDIS/USB ADB 时拔出 USB 数据线）无法重新连接。</string>
+    <string name="settings_watchdog_not_running">已开启，当前未运行</string>
+    <string name="settings_device_hardening">设备加固与保活</string>
+    <string name="settings_device_hardening_summary">让 Shizuku 与终端客户端不受 Doze 影响，自动授予 WRITE_SECURE_SETTINGS，并同步启动器二进制文件</string>
+    <string name="doctor_check_device_hardening">设备加固与 Doze 豁免</string>
+    <string name="device_hardening_applied">已应用设备加固与 Doze 优化</string>
+    <string name="settings_tcp_mode_summary">"\"允许 Shizuku+ 在没有 Wi-Fi 的情况下重启。（Shizuku+ 必须在重启后启动过一次）\""</string>
     <string name="settings_tcp_mode_dialog_close_port">"TCP 端口将立即关闭。您需要连接 Wi-Fi 才能重新启用 TCP 模式。是否继续？"</string>
     <string name="settings_tcp_mode_closing_port">正在关闭 TCP 端口...</string>
     <string name="settings_restart_dialog_title">需要重启</string>
-    <string name="settings_restart_dialog_message">Shizuku 需要重启才能应用此设置。</string>
-    <string name="settings_restart_dialog_message_wifi_required"><![CDATA[<br><br><b>需要 Wi-Fi。Shizuku 会在后台继续运行并等待 Wi-Fi 连接，连接成功后才会重启。</b>]]></string>
-    <string name="settings_tcp_port">TCP 端口</string>
-    <string name="settings_tcp_port_default">默认值 (5555)</string>
-    <string name="settings_tcp_port_hint">留空则使用默认值(5555)</string>
-    <string name="settings_tcp_learn_more">了解更多关于如何使用自动化应用程序控制 Shizuku 的信息</string>
+    <string name="settings_restart_dialog_message">Shizuku+ 需要重启才能应用此设置。</string>
+    <string name="settings_restart_dialog_message_wifi_required"><![CDATA[<br><br><b>需要 Wi-Fi。Shizuku+ 会在后台继续运行并等待 Wi-Fi 连接，连接成功后才会重启。</b>]]></string>
+    <string name="snackbar_tcp_port_randomized">TCP 端口已随机化为 %1$d</string>
+    <string name="settings_tcp_auto_close_port">停止时自动关闭 TCP 端口</string>
+    <string name="settings_auto_reconnect_mdns">智能自动重连</string>
+    <string name="settings_auto_reconnect_mdns_summary">打开应用时若无线 ADB 端口已就绪，自动重启服务</string>
+    <string name="settings_auto_disable_usb_debugging">自动关闭 USB 调试</string>
+    <string name="settings_auto_disable_usb_debugging_summary">停止 Shizuku 时关闭 USB 调试</string>
     <string name="settings_language">语言</string>
-    <string name="settings_translation_contributors">翻译贡献者</string>
     <string name="settings_translation">参与翻译</string>
     <string name="settings_translation_summary">帮助我们将 %s 翻译至您的语言</string>
-    <string name="settings_user_interface">界面外观</string>
-    <string name="settings_black_night_theme">黑色夜间主题</string>
-    <string name="settings_black_night_theme_summary">当夜间模式启用时使用纯黑色主题</string>
-    <string name="settings_support">支持</string>
-    <string name="settings_help">帮助</string>
+    <string name="settings_version">版本</string>
+    <string name="settings_developer_options_revealed">开发者选项已开启！</string>
+    <string name="settings_developer_options_click_more">再点击 %d 次以开启开发者选项。</string>
+    <string name="settings_diagnostics_category">诊断</string>
     <string name="settings_report_bug">报告错误</string>
-    <string name="settings_advanced">高级</string>
+    <string name="settings_activity_log">活动日志</string>
+    <string name="settings_activity_log_clear">清除日志</string>
+    <string name="settings_enable_activity_log">启用活动日志</string>
+    <string name="settings_enable_activity_log_summary">在主界面记录并显示 Shizuku API 调用与事件。</string>
+    <string name="settings_show_activity_log_home">显示活动日志</string>
+    <string name="settings_show_status_card_outline">状态卡片描边</string>
+    <string name="settings_show_status_card_outline_summary">在服务状态卡片上显示彩色描边</string>
+    <string name="settings_update_app_database">更新应用数据库</string>
+    <string name="settings_update_app_database_summary">从 GitHub 获取最新的应用描述与增强建议。</string>
+    <string name="settings_update_app_database_error">数据库更新失败</string>
+    <string name="home_edit_mode_title">排列卡片</string>
+    <string name="home_edit_mode_done">完成</string>
     <string name="settings_legacy_pairing">传统配对</string>
     <string name="settings_legacy_pairing_summary">在对话框中输入配对码，而不是在通知中输入</string>
+    <string name="settings_reset_adb_keys">重置 ADB 密钥</string>
+    <string name="settings_reset_adb_keys_summary">删除现有的 ADB 密钥与证书。适用于配对卡住或 KeyStore 损坏的情况。</string>
+    <string name="settings_reset_adb_keys_success">已清除 ADB 密钥</string>
+    <string name="settings_reset_adb_keys_error">重置 ADB 密钥失败</string>
+    <!-- Shizuku+ Features -->
+    <string name="settings_shizuku_plus_features">Shizuku+ 功能</string>
+    <string name="settings_dhizuku_mode">Dhizuku 模式</string>
+    <string name="settings_dhizuku_mode_summary">将设备所有者（DevicePolicyManager）权限委派给支持 Dhizuku 的应用。</string>
+    <string name="dhizuku_device_owner_label">Shizuku+（Dhizuku 模式）</string>
+    <string name="dhizuku_device_owner_desc">Dhizuku 模式需要它才能与已授权的应用共享设备所有者权限。</string>
+    <string name="dhizuku_device_owner_enabled">Dhizuku 设备所有者已启用</string>
+    <string name="dhizuku_device_owner_disabled">Dhizuku 设备所有者已停用</string>
+    <string name="settings_themed_icon">主题化应用图标</string>
+    <string name="settings_themed_icon_summary">当启动器支持主题化图标时，使用 Material You 着色的 Shizuku+ 图标。</string>
+    <string name="settings_themed_icon_open_settings">打开图标设置</string>
+    <string name="settings_shell_interceptor">Shell 加速器</string>
+    <string name="settings_shell_interceptor_summary">通过原生 API 加速 shell 命令。可提升 MacroDroid 与 Tasker 任务的性能。</string>
+    <string name="settings_avf_manager_summary">运行隔离的 Microdroid 或 Linux 虚拟机。配合 Hyperbox 与 Termux-VM 管理虚拟环境。</string>
+    <string name="settings_storage_proxy">存储桥接</string>
+    <string name="settings_continuity_bridge_summary">在设备之间同步应用状态并移交特权任务。可与 MacroDroid 配合实现跨设备自动化。</string>
+    <string name="settings_ai_core_plus_summary">优先的 NPU 与屏幕上下文 API。为 Gemini 和本地大模型提供特权屏幕感知能力。</string>
+    <string name="settings_window_manager_plus">窗口调校器</string>
+    <string name="settings_window_manager_plus_summary">控制窗口管理与气泡栏。Taskbar 与 MacroDroid 用它管理自由窗口和系统悬浮层。</string>
+    <string name="settings_overlay_manager_plus">↳ 系统主题桥接</string>
+    <string name="settings_overlay_manager_plus_summary">管理系统 RRO 叠加层。Hex Installer 和 Substratum 主题需要它才能在无 root 下工作。</string>
+    <string name="settings_network_governor_plus_summary">特权网络控制。AFWall+ 用它实现可靠的系统级过滤。</string>
+    <string name="settings_activity_manager_plus_summary">原生进程控制。让 MacroDroid、Tasker 和 Naptime 能够深度强制停止应用并设置待机分组。</string>
+    <!-- Plus feature short titles (used in settings preference titles) -->
+    <string name="settings_network_governor_plus_title">DNS 调控</string>
+    <string name="settings_continuity_bridge_title">连续性桥接</string>
+    <string name="settings_activity_manager_plus_title">进程控制</string>
+    <string name="settings_status_bar_governor_plus_title">状态栏控制</string>
+    <string name="settings_package_governor_plus_title">应用包调控</string>
+    <string name="settings_avf_manager_title">虚拟机管理</string>
+    <!-- Dhizuku admin tools -->
+    <string name="settings_dhizuku_screencap_lockdown">屏幕截图锁定</string>
+    <string name="settings_dhizuku_screencap_lockdown_summary">在设备全局禁用截屏与录屏</string>
+    <string name="settings_dhizuku_usb_lockdown">USB 数据锁定</string>
+    <string name="settings_dhizuku_usb_lockdown_summary">禁止 USB 文件传输（MTP），从物理层面保护设备</string>
+    <string name="settings_dhizuku_suspended_packages">已暂停的应用</string>
+    <string name="settings_dhizuku_suspended_packages_summary">选择要冻结并彻底禁止运行的应用</string>
+    <!-- Backup / Restore settings -->
+    <string name="settings_backup_settings">备份设置</string>
+    <string name="settings_backup_settings_summary">使用生物识别加密安全导出你的配置与增强项。</string>
+    <string name="settings_restore_settings">恢复设置</string>
+    <string name="settings_restore_settings_summary">从加密备份中恢复你的配置。</string>
+    <!-- Experimental Plus settings (developer section) -->
+    <string name="settings_ai_core_master">AI 核心总开关</string>
+    <string name="settings_ai_core_master_summary">启用高权限 AI 操作：NPU 调度与窗口层级访问</string>
+    <string name="settings_npu_acceleration">NPU 加速</string>
+    <string name="settings_npu_acceleration_summary">在设备具备神经网络处理单元时，将 AI 推理任务交由它执行</string>
+    <string name="settings_window_crawler">窗口层级抓取</string>
+    <string name="settings_window_crawler_summary">允许 AI 自动化在无需无障碍服务的情况下读取当前窗口视图层级</string>
+    <string name="settings_ai_automation_experimental">实验性 AI 自动化</string>
+    <string name="settings_ai_automation_experimental_summary">为 AI 驱动的自动化启用手势模拟、像素捕获与文本注入</string>
+    <string name="settings_keystore_fallback">软件密钥库回退</string>
+    <string name="settings_samsung_uid_escalation">三星系统 UID 提权</string>
+    <string name="settings_samsung_uid_escalation_summary">尝试利用未修补三星设备特有的漏洞提权至 UID 1000（system）（作者：pascua28）。风险自负。</string>
+    <string name="settings_display_tuner_plus_title">显示调节</string>
+    <string name="settings_device_control_home_title">设备控制主页卡片</string>
+    <string name="settings_device_control_home_summary">在主页显示设备控制卡片，可高权限控制 Wi-Fi、蓝牙、移动数据、显示、音频与电源。实验性功能 —— 部分设备上可能出现异常行为。</string>
+    <string name="settings_plus_learn_more">了解更多</string>
+    <string name="settings_plus_feature_help_enable">启用功能</string>
+    <string name="settings_plus_feature_help_close">关闭</string>
+    <string name="diagnostics_dismiss">忽略</string>
+    <string name="diagnostics_warning_dhizuku_not_owner">Dhizuku 模式已启用，但设备所有者组件未激活。点按解决。</string>
+    <string name="diagnostics_warning_shadow_binder_no_apps">影子 Binder 已启用，但未选择要隐藏的应用。点按选择。</string>
+    <string name="diagnostics_warning_battery_optimization">电池优化已开启，Shizuku+ 可能被后台终止。点按豁免。</string>
+    <string name="diagnostics_warning_automation_stopped">已配置网络自动化规则，但服务已停止 — Binder 防火墙不会自动切换。点按重启。</string>
+    <string name="diagnostics_automation_start_failed">无法启动自动化服务</string>
+    <string name="diagnostics_battery_settings_open_failed">无法打开电池设置</string>
+    <string name="diagnostics_device_owner_setup_title">设置设备所有者</string>
+    <string name="diagnostics_device_owner_setup_message">Dhizuku 模式需要此应用成为设备所有者。\n\n请在电脑上运行以下命令（需已开启 USB 调试）：\n\n%1$s</string>
+    <string name="diagnostics_copy_command">复制命令</string>
+    <string name="diagnostics_command_copied">已复制命令</string>
+    <string name="diagnostics_disable_title">关闭诊断？</string>
+    <string name="diagnostics_disable_message">这将隐藏诊断警告面板。你可以随时在高级设置中重新启用。</string>
+    <string name="diagnostics_disable_confirm">关闭</string>
+    <string name="diagnostics_action_required">需要处理</string>
+    <string name="diagnostics_disable_button">关闭诊断</string>
+    <string name="help_general_plus_summary"><![CDATA[<b>Shizuku+ 如何与其他应用协作</b><br><br>Shizuku+ 提供<i>专属 Plus 功能</i>（存储桥接、AI 桥接、主题桥接），可通过本应用以及任何显式使用 Shizuku+ API（af.shizuku.plus.api）的第三方应用访问。<br><br><b>重要：</b>Shizuku+ 完全向后兼容原版 Shizuku API。使用原版 Shizuku 的现有应用（如 SD Maid SE 和 SwiftBackup）会自动发现并使用 Shizuku+，无需开发者做任何适配。<br><br><b>与原版 Shizuku 共用：</b>同一时间只能运行一个服务。如果你仍安装了原版 Shizuku，主界面上的「伴侣」卡片可让切换变得轻松，但建议卸载原版 Shizuku，专享 Shizuku+。]]></string>
+    <!-- Detailed Help Strings -->
+    <string name="help_dhizuku_title">关于 Dhizuku 模式</string>
+    <string name="help_dhizuku_detail">Dhizuku 允许 Shizuku 将其设备所有者（DevicePolicyManager）权限共享给第三方应用。这对 Dhizuku Manager 或某些需要在非唯一设备所有者的情况下管理系统策略的 kiosk 模式工具来说至关重要。</string>
+    <string name="help_shell_interceptor_title">关于 Shell 加速器</string>
+    <string name="help_shell_interceptor_detail">Shell 加速器会拦截标准 shell 命令（am、pm、settings），并将其直接转换为 Shizuku 服务器 API 调用。这样可避免为每条命令启动新的 /system/bin/sh 进程所带来的高开销，让 MacroDroid 或 Tasker 中的自动化显著更快、更省电。</string>
+    <string name="help_avf_manager_title">关于 AVF 管理器</string>
+    <string name="help_avf_manager_detail">Android 虚拟化框架（AVF）管理器允许你运行隔离的 Linux 或 Microdroid 虚拟机。在受支持的硬件（骁龙 8 Gen 1+、Tensor G2+）上，可启用支持 VirtIO-GPU 的硬件加速虚拟化，用于运行桌面 Linux 环境或隔离的安全任务。</string>
+    <string name="help_storage_proxy_title">关于存储桥接</string>
+    <string name="help_continuity_bridge_title">关于多设备连续性</string>
+    <string name="help_continuity_bridge_detail">连续性桥接允许同一网络中的 Shizuku+ 设备移交任务并同步剪贴板/应用状态。它利用 Android 17 的 Handoff API（在可能的情况下向下移植），让自动化任务能在手机与平板之间无缝切换。</string>
+    <string name="help_ai_core_plus_title">关于智能桥接</string>
+    <string name="help_ai_core_plus_detail">智能桥接授予 AI 助手对屏幕内容和 NPU 调度的特权访问。它通过提供高性能、感知窗口的帧捕获（绕过 Android 标准的录屏限制），实现「圈选搜索」或本地大模型的屏幕感知上下文等功能。</string>
+    <string name="help_window_manager_plus_title">关于窗口调校器</string>
+    <string name="help_window_manager_plus_detail">窗口调校器开放了进阶的 WindowManager 标志，可强制任何应用进入自由窗口模式、放入常驻气泡栏，或以始终置顶的悬浮层渲染。这是多任务处理与定制 One UI 桌面体验的强大工具。</string>
+    <string name="help_overlay_manager_plus_title">关于系统主题桥接</string>
+    <string name="help_overlay_manager_plus_detail">此桥接提供对 OverlayManagerService（OMS）的无 root 访问。它使用现代的 OverlayManagerTransactions 注册 Fabricated Overlays，让 Hex Installer 等应用无需 root 即可在 One UI 6/7/8 上修改系统颜色、字体与尺寸。</string>
+    <string name="help_network_governor_plus_title">关于网络与 DNS 管理</string>
+    <string name="help_network_governor_plus_detail">网络管理器提供对 INetworkPolicyManager 与私人 DNS 设置的特权访问。它能为单个应用强制执行 POLICY_REJECT_ALL，即使在使用 Wi-Fi 和 5G 连接、没有活动 VPN 隧道的情况下，也能提供可靠的系统级防火墙。</string>
+    <string name="help_activity_manager_plus_title">关于深度进程控制</string>
+    <string name="help_activity_manager_plus_detail">深度进程控制允许服务器绕过标准的应用休眠与待机限制。它可以把应用强制放入 RESTRICTED 待机分组，或执行真正的 deepForceStop（终止所有服务与后台任务），这对激进的省电工具来说不可或缺。</string>
+    <!-- Plus settings category titles -->
+    <string name="settings_plus_category_core">核心</string>
+    <string name="settings_root_magisk_mocking">Magisk 环境模拟</string>
+    <string name="settings_root_magisk_mocking_summary">伪造 Magisk 二进制文件、属性和内部文件夹，以蒙骗检测 root 的应用。</string>
+    <string name="settings_root_auto_grant">自动批准桥接</string>
+    <string name="settings_root_auto_grant_summary">自动批准针对 WRITE_SECURE_SETTINGS 等敏感权限的「pm grant」请求。</string>
+    <string name="settings_root_file_interceptor">智能文件拦截器</string>
+    <string name="settings_root_file_interceptor_summary">自动向针对敏感系统路径的文件操作注入保留权限的标志。</string>
+    <string name="settings_root_busybox_mocking">BusyBox 模拟</string>
+    <string name="settings_root_busybox_mocking_summary">为「busybox」命令返回伪造的版本字符串，以满足旧脚本的需求。</string>
+    <string name="help_root_magisk_title">关于 Magisk 模拟</string>
+    <string name="help_root_magisk_detail">许多应用通过查找 Magisk 专有属性或 /sbin/.magisk 文件夹来检测 root。本模块会模拟这些特征，让你能在那些检测不到 Magisk 环境就拒绝启动的应用中使用仅供 root 使用的功能。</string>
+    <string name="help_root_auto_grant_title">关于自动批准</string>
+    <string name="help_root_auto_grant_detail">传统 root 应用常会尝试通过 shell 为自己授予权限。此桥接会监听这些「pm grant」调用，并利用 Shizuku 的提权能力立即批准它们，免去手动管理权限的麻烦。</string>
+    <string name="help_root_file_interceptor_title">关于文件拦截器</string>
+    <string name="help_root_file_interceptor_detail">当应用用标准 shell 把文件复制到 /data/data 时，往往会丢失归属和 SELinux 上下文。本模块会自动添加 --preserve=all 等标志，以保持文件完整性并防止应用崩溃。</string>
+    <string name="help_root_busybox_title">关于 BusyBox 模拟</string>
+    <string name="help_root_busybox_detail">BusyBox 是 root 设备上常见的 Unix 工具集。一些较旧的 root 应用在执行逻辑前会检查它是否存在。本模块会为「busybox」命令返回模拟的成功响应。</string>
+    <string name="settings_experimental_root_summary">setprop、mount 和 SELinux 的功能解决方法。</string>
+    <string name="settings_spoof_device_summary">为系统属性查询返回通用设备身份。</string>
+    <string name="settings_experimental_root_experimental">实验性 Root 兼容性</string>
+    <string name="settings_spoof_device_experimental">伪造设备标识</string>
+    <string name="settings_open_source_licenses">开源许可</string>
+    <string name="settings_open_source_licenses_summary">Shizuku+ 使用的开源库</string>
+    <string name="settings_spoof_target">目标设备</string>
+    <!-- Root Integration (renamed from Legacy Compatibility) -->
+    <string name="settings_adb_proxy">本地 ADB 代理服务器</string>
+    <string name="settings_adb_proxy_summary">在 15555 端口模拟 ADB 服务器，让需要无线 ADB 的应用无需一直开启系统功能。</string>
+    <string name="settings_on_device_adb_tcp">设备内 ADB over TCP</string>
+    <string name="settings_on_device_adb_tcp_summary">直接在设备上启用 ADB TCP 模式（端口 5555）。需要 root。</string>
+    <string name="settings_force_start_wadb">绕过 WADB 的 Wi-Fi 检查</string>
+    <string name="settings_force_start_wadb_summary">即使 Wi-Fi 断开也尝试启动 Shizuku。</string>
+    <string name="settings_usb_phone_switch_notify">USB 连接与切换通知</string>
+    <string name="settings_fake_su">SU 桥接（su 包装器）</string>
+    <string name="settings_fake_su_summary">为支持自定义路径的传统 root 应用提供一个由 Shizuku 支持的「su」二进制文件。</string>
+    <string name="settings_root_integration_hub">Root 集成中心</string>
+    <string name="settings_root_integration_hub_summary">配置和管理使用 Shizuku+ 权限的 root 应用。</string>
+    <string name="su_bridge_title">SU 桥接</string>
+    <string name="su_bridge_description">通过创建自定义的「su」二进制文件，为不支持 Shizuku 的应用提供 root 访问。</string>
+    <string name="su_bridge_suggested_apps">建议的应用</string>
+    <string name="su_bridge_suggested_apps_desc">这些应用支持自定义 SU 路径。请将它们指向你导出的「su」脚本。</string>
+    <string name="su_bridge_global_config_title">全局配置</string>
+    <string name="su_bridge_global_config_desc">为 SU 桥接脚本设置自定义路径。应用在请求 root 时会执行该路径。</string>
+    <string name="su_bridge_setup_all">一键设置全部</string>
+    <string name="su_bridge_magic_setup">魔法设置</string>
+    <string name="su_bridge_magic_setup_success">魔法设置完成！Shizuku+ 已为你配置好 %s。</string>
+    <string name="su_bridge_magic_setup_all_summary">Shizuku+ 已为你配置了 %d 个应用！</string>
+    <string name="su_bridge_magic_setup_all_no_apps">未找到可用于自动化的受支持 root 应用。</string>
+    <string name="su_bridge_copy_open">复制路径并打开</string>
+    <string name="su_bridge_no_export">未设置 SU 路径。请先从主界面导出 Shizuku 文件。</string>
+    <string name="root_hub_shizuku_aware_note">SU 桥接可为未 root 的设备提供类 root 访问。但「魔法设置」（自动配置）需要 Shizuku 处于 Root 模式才能修改其他应用。在 ADB 模式下，请使用「复制路径」并手动配置你的应用。</string>
+    <string name="su_bridge_how_to_use">使用方法：</string>
+    <string name="su_bridge_step_1">1. 从主界面导出 Shizuku 文件。</string>
+    <string name="su_bridge_step_2">2. 在你的 root 应用设置中找到「SU 路径」或「二进制文件路径」。</string>
+    <string name="su_bridge_step_3">3. 将其改为导出的「su」文件路径。</string>
+    <string name="su_bridge_step_4">4. 对于没有自定义路径设置的应用，请在 Shizuku+ 设置中启用「SU 桥接」。这会自动重定向许多传统的 su 调用。</string>
+    <string name="su_bridge_su_path_label">导出的 su 路径</string>
+    <string name="su_bridge_copy_path">复制路径</string>
+    <string name="su_bridge_default_nav_hint">在应用设置中设置自定义 SU 路径</string>
+    <string name="su_bridge_path_copied">SU 路径已复制到剪贴板</string>
+    <string name="su_bridge_self_test">运行桥接自检</string>
+    <string name="su_bridge_self_test_running">正在测试 SU 桥接…</string>
+    <string name="su_bridge_self_test_title">SU 桥接自检</string>
+    <string name="su_bridge_self_test_ok">桥接正常</string>
+    <string name="su_bridge_self_test_fail">桥接无法工作</string>
+    <string name="su_bridge_self_test_copy">复制结果</string>
+    <string name="su_bridge_self_test_copied">已复制自检结果</string>
+    <string name="su_bridge_terminal_profile_title">终端与环境设置</string>
+    <string name="su_bridge_terminal_profile_desc">对于 Termux 和 shell 脚本，请将 SU 桥接加入 PATH 开头，或添加别名，让「su」无需 root 也能无缝运行。</string>
+    <string name="su_bridge_copy_termux_setup">复制 Termux 配置命令</string>
+    <string name="su_bridge_termux_setup_copied">Termux 命令已复制到剪贴板</string>
+    <string name="su_bridge_configure_dialog_title">配置 %s</string>
+    <string name="su_bridge_configure_dialog_message">1. SU 桥接路径已复制到剪贴板：\n\n%1$s\n\n2. 打开 %2$s，找到其 root/二进制文件路径设置：\n\n%3$s\n\n3. 粘贴已复制的 SU 桥接路径。</string>
+    <string name="su_bridge_open_app">打开应用</string>
+    <string name="su_bridge_device_identity_real">真实：%s</string>
+    <string name="su_bridge_device_identity_spoofed">伪造：%s</string>
+    <string name="su_bridge_device_identity_none">无（显示真实设备）</string>
+    <!-- Sentry Offline Notice -->
+    <string name="sentry_offline_notice_title">崩溃报告已离线</string>
+    <string name="sentry_offline_notice_summary">由于配额限制，通过 Sentry 的自动崩溃报告目前已停用（5 月 1 日重置）。如有崩溃请手动反馈。</string>
+    <string name="sentry_offline_report_github">在 GitHub 上反馈</string>
+    <string name="manual_report_title">手动崩溃报告</string>
+    <string name="manual_report_summary">生成带日志的详细报告，帮助我们手动排查问题。</string>
+    <string name="manual_report_button_github">复制报告并前往 GitHub</string>
+    <string name="manual_report_toast_copied">报告已复制！请粘贴到 GitHub issue 中。</string>
+    <string name="manual_report_last_crash_title">报告上次崩溃</string>
+    <string name="manual_report_last_crash_summary">检测到持续崩溃。点按以生成包含已保存堆栈信息的报告。</string>
+    <string name="manual_report_clipboard_label">崩溃报告</string>
+    <string name="manual_report_copied_dialog_share">分享文件</string>
+    <string name="crash_detected_dialog_message">Shizuku+ 检测到你上次使用时发生了崩溃。是否生成报告以帮助我们修复？</string>
+    <string name="crash_detected_dialog_ignore">忽略</string>
+    <string name="shortcut_open_terminal">打开终端</string>
     <!-- Bug Report Dialog -->
     <string name="bug_report_dialog_before_reporting">首先，请执行以下操作：</string>
     <string name="bug_report_dialog_update">请检查您是否正在使用^1。</string>
@@ -196,36 +550,125 @@
     <string name="bug_report_dialog_method">如果您有账号，请在^1上提交问题。</string>
     <string name="bug_report_dialog_method_2">否则，您可以通过发送电子邮件的方式。</string>
     <string name="bug_report_dialog_button_email">电子邮件</string>
+    <!-- Service Doctor -->
+    <string name="home_service_doctor_title">服务医生</string>
+    <string name="home_service_doctor_summary">启动 Shizuku+ 遇到困难？点按运行诊断检查。</string>
+    <string name="doctor_tips_title">故障排除与修复</string>
+    <string name="doctor_action_rerun">重新运行</string>
+    <string name="doctor_summary_healthy_title">所有系统运行正常</string>
+    <string name="doctor_summary_healthy_subtitle">所有诊断检查均已通过，服务环境处于最佳状态。</string>
+    <string name="doctor_summary_issues_title">检测到 %1$d 个问题</string>
+    <string name="doctor_summary_issues_subtitle">请查看下方建议的修复方案，以恢复服务的完整可靠性。</string>
+    <string name="doctor_check_battery">电池优化</string>
+    <string name="doctor_check_adb">无线调试</string>
+    <string name="doctor_check_root">Root 访问</string>
+    <string name="doctor_check_secure_settings">安全设置</string>
+    <string name="doctor_check_server">Shizuku+ 服务</string>
+    <string name="doctor_check_background">后台限制</string>
+    <string name="doctor_status_ok">正常</string>
+    <string name="doctor_status_running">运行中</string>
+    <string name="doctor_status_stopped">已停止</string>
+    <string name="doctor_status_not_enabled">未启用</string>
+    <string name="doctor_status_optimized">已优化（可能终止服务）</string>
+    <string name="doctor_check_xiaomi_adb">小米/HyperOS USB 调试（安全设置）</string>
+    <string name="doctor_status_xiaomi_adb_unknown">请在开发者选项中启用</string>
+    <string name="doctor_tip_xiaomi">小米/HyperOS：请在开发者选项中启用「USB 调试（安全设置）」。</string>
+    <string name="doctor_check_xiaomi_autostart">小米/HyperOS 自启动</string>
+    <string name="doctor_status_xiaomi_autostart_unknown">授予自启动以保持服务存活</string>
+    <string name="doctor_tip_xiaomi_battery"><b>HyperOS 电池</b>：打开电池设置，将 Shizuku+ 设为<b>无限制</b>。否则 HyperOS 会在其 Doze 周期（约 30 分钟）终止后台进程。</string>
+    <string name="doctor_check_oppo_permission">ColorOS/OxygenOS 权限监控</string>
+    <string name="doctor_tip_oppo_permission">Oppo/Realme/OnePlus：请在开发者选项中关闭「权限监控」，以免后台服务被终止。</string>
+    <string name="doctor_check_oppo_battery">ColorOS/OxygenOS 自启动</string>
+    <string name="doctor_status_oppo_battery_unknown">启用自启动以保持服务存活</string>
+    <string name="doctor_tip_oppo_battery"><b>ColorOS 自启动</b>：点按修复以打开电池设置。启用<b>自启动</b>并将 Shizuku+ 设为<b>无限制</b>，以免 ColorOS 终止后台服务。</string>
+    <string name="doctor_check_tcl_autostart">TCL 自启动</string>
+    <string name="doctor_status_tcl_autostart_unknown">添加到自启动白名单</string>
+    <string name="doctor_tip_tcl_background">TCL：请确保在设置中将 Shizuku+ 加入「自启动」和「高耗电后台运行」白名单。</string>
+    <string name="doctor_tip_battery">为 Shizuku+ 关闭电池优化，以免其在后台被终止。</string>
+    <string name="doctor_tip_background_restricted"><b>后台受限</b>：Android 已将 Shizuku+ 置于后台受限模式。请前往应用信息 → 电池 → 设为「不受限制」，以恢复服务稳定性。</string>
+    <string name="doctor_tip_adb">重启后如需 Shizuku+ 在非 root 模式下启动，必须保持无线调试开启。</string>
+    <string name="doctor_check_local_network">本地网络访问</string>
+    <string name="doctor_tip_local_network"><b>本地网络访问（%1$s）</b>：Android 16/17 需要此权限才能发现并连接无线调试服务。缺少它时，Shizuku+ 会在 ADB 模式下静默启动失败。点按修复以授予权限。</string>
+    <string name="doctor_button_fix">修复</string>
+    <string name="doctor_wallet_risk_tmp_su">安全风险（检测到 su 二进制文件）</string>
+    <!--
+      Three recovery outcomes — shown after the 1-tap wallet fix runs.
+      ROOT:        Shizuku uid=0 — verdict files deleted, immediate recovery expected.
+      ADB_MODE:    Shizuku uid=2000 — can\'t touch GMS data dir; best-effort steps taken.
+      NO_SHIZUKU:  Shizuku wasn\'t running; only unprivileged Wallet stop was possible.
+    -->
+    <string name="doctor_fix_wallet_success">完成。当前以 root 运行——Play Integrity 判定文件已直接从 GMS 中删除。打开 Google 钱包即可立即恢复。</string>
+    <string name="doctor_fix_wallet_success_adb_mode">完成。Shizuku 运行在 ADB shell 模式，因此无法删除磁盘上的 Play Integrity 判定文件（只有 root 才能访问 GMS 的数据目录）。\n\n已改为执行以下操作：\n• 终止 DroidGuard 进程（清除内存中的判定结果）\n• 停止 GMS\n• 尝试覆盖 Play Integrity TTL（促使 GMS 立即重新验证）\n• 请求全新的验证预热（触发 DroidGuard 以干净的设备状态重新评估）\n• 清除钱包数据（强制以新随机数发起完整性请求）\n• 重新确认 NFC 支付路由\n\n现在试试打开钱包——它应该会立即恢复。如果仍被阻止，请点按下方的「清除 Play 服务数据」以确保立即恢复（之后你需要重新登录 Google 账号）。</string>
+    <string name="doctor_fix_wallet_success_no_shizuku">完成。由于 Shizuku 未运行，只能停止钱包自身——GMS 缓存的 Play Integrity 判定结果仍然有效。\n\n随着判定结果自然过期，钱包应在约 1 小时内自行恢复。如需立即恢复，请点按下方的「清除 Play 服务数据」（之后你需要重新登录 Google 账号）。\n\n为避免再次出现此问题，下次关闭 root 相关功能前请确保 Shizuku 正在运行——这样才能执行更彻底的清理。</string>
+    <string name="doctor_fix_wallet_failed">无法自动删除 root 二进制文件。你可以复制下方的 ADB 命令，通过终端手动删除。</string>
+    <string name="doctor_action_clear_gms_cache">清除 Play 服务数据</string>
+    <string name="doctor_action_open_wallet">打开 Google 钱包</string>
+    <string name="doctor_action_copy_adb_cmd">复制 ADB 命令</string>
+    <string name="doctor_adb_cmd_copied">已复制 ADB 清理命令到剪贴板</string>
+    <string name="su_bridge_cleanup_tmp">从 /data/local/tmp 移除桥接</string>
+    <string name="su_bridge_deploy_to_tmp">部署桥接到 /data/local/tmp</string>
+    <string name="su_bridge_cleanup_success">已从 /data/local/tmp 移除 SU 桥接。Google 钱包安全性已恢复。</string>
+    <string name="su_bridge_cleanup_failed">无法从 /data/local/tmp 移除 SU 桥接。请确认 Shizuku 正在运行。</string>
+    <string name="su_bridge_deploy_success">SU 桥接已部署到 /data/local/tmp。</string>
+    <string name="su_bridge_warning_wallet_title">Google 钱包提醒</string>
+    <string name="su_bridge_warning_wallet_message">将「su」部署到 /data/local/tmp 或启用 Magisk 模拟，会触发 Google Play 服务的 Android root 检测，从而导致 Google 钱包的感应支付被禁用。你可以随时将其移除以恢复钱包。</string>
     <!-- Snackbar -->
     <string name="snackbar_invalid_port">端口必须介于 1 和 65535 之间</string>
-    <string name="snackbar_battery_optimization_home">要使 开机启动/watchdog 功能正常工作，必须禁用电池优化。</string>
+    <string name="snackbar_battery_optimization_home">要使开机启动/看门狗功能正常工作，必须禁用电池优化。</string>
     <string name="snackbar_battery_optimization_settings">请禁用电池优化功能以使用此功能。</string>
     <string name="snackbar_action_fix">修复</string>
+    <string name="snackbar_server_version_skew">Shizuku+ 已更新，但正在运行的服务仍是旧版本。请重启服务，以免已连接的应用失效。</string>
+    <string name="snackbar_action_restart">重启</string>
     <!-- Toast -->
     <string name="toast_no_email_app">未找到电子邮件应用</string>
-    <string name="toast_shizuku_already_starting">Shizuku 已在后台启动</string>
+    <string name="toast_app_frozen">应用已冻结</string>
+    <string name="toast_app_unfrozen">应用已解冻</string>
+    <string name="toast_operation_failed">操作失败</string>
+    <string name="toast_error_with_message">错误：%1$s</string>
+    <string name="lp_action_freeze_app">冻结应用（禁用）</string>
+    <string name="lp_action_unfreeze_app">解冻应用（启用）</string>
+    <string name="su_path_preset_applied">已应用 SU 路径预设：%1$s</string>
+    <string name="su_path_invalid">路径无效。必须是以 / 开头的绝对路径，且只能包含字母、数字、斜杠、下划线、点和连字符。</string>
+    <string name="stock_shizuku_conflict_title">检测到不兼容的服务</string>
+    <string name="stock_shizuku_conflict_description">原版 Shizuku 服务正在后台运行，它与 Shizuku+ 不兼容，会阻止其启动。</string>
+    <string name="stock_shizuku_conflict_fix_button">修复冲突</string>
+    <string name="stock_shizuku_conflict_dialog_title">正在运行不兼容的服务</string>
+    <string name="stock_shizuku_conflict_dialog_message">原版 Shizuku 服务当前正在后台运行。受 Android 安全限制，Shizuku+ 无法与其通信或终止它。\n\n请完全重启设备以终止原版服务，然后通过 ADB 或 Root 启动 Shizuku+。</string>
+    <string name="stock_shizuku_restarting_via_root">正在通过 Root 重启…</string>
+    <string name="backup_exported_success">备份导出成功</string>
+    <string name="backup_restored_success">备份恢复成功</string>
+    <string name="backup_restored_restart_hint">设置已恢复。重启以应用主题/语言更改。</string>
+    <string name="backup_restored_restart_now">重启</string>
+    <string name="backup_menu_search">搜索应用</string>
+    <string name="backup_menu_backup_all">备份所有应用</string>
+    <string name="backup_batch_complete">已备份 %1$d 个应用到 %3$s（%2$d 个失败）</string>
+    <string name="backup_menu_show_system">显示系统应用</string>
+    <string name="backup_badge_no_backup">不备份</string>
+    <string name="backup_failed_generic">备份失败：%1$s</string>
+    <string name="restore_failed_generic">恢复失败：%1$s</string>
+    <string name="backup_auth_failed">身份验证失败（%1$s）</string>
+    <string name="toast_shizuku_already_starting">Shizuku+ 已在后台启动</string>
     <string name="toast_accessibility_tv_only">该服务仅支持电视设备</string>
-    <string name="toast_pairing_timeout">Shizuku配对服务超时</string>
+    <string name="adb_error_ssl_title">连接错误</string>
+    <string name="adb_error_ssl_message">无线 ADB 握手失败（SSL 协议错误）。这通常发生在 ADB 密钥损坏时。是否在开发者选项中重置它们？</string>
+    <string name="adb_error_ssl_button_reset">前往开发者选项</string>
     <!-- Dark Mode Setting Override -->
     <string name="dark_theme">主题</string>
     <string name="dark_theme_off">浅色主题</string>
     <string name="dark_theme_on">深色主题</string>
     <string name="follow_system">跟随系统</string>
     <!-- About -->
-    <string name="action_about">关于</string>
-    <string name="about_dialog_button_close">关闭</string>
-    <string name="about_view_source_code"><![CDATA[在 %s 查看源码]]></string>
-    <!-- Start -->
-    <string name="action_start">启动 Shizuku</string>
-    <!-- Stop -->
-    <string name="action_stop">停止 Shizuku</string>
-    <string name="dialog_stop_message">Shizuku 服务将被停止。</string>
+    <string name="settings_about">关于</string>
+    <string name="settings_about_category_updates">更新</string>
+    <string name="about_view_source_code_title">源代码</string>
+    <!-- Start/Stop -->
+    <string name="start">启动</string>
+    <string name="stop">停止</string>
+    <string name="action_stop">停止 Shizuku+</string>
+    <string name="dialog_stop_message">Shizuku+ 服务将被停止。</string>
     <!-- Notification -->
-    <string name="notification_channel_service_status">服务启动状态</string>
-    <string name="notification_service_starting">Shizuku 服务正在启动…</string>
-    <string name="notification_service_start_failed">启动 Shizuku 服务失败。</string>
-    <string name="notification_service_start_no_root">请求 root 权限失败。</string>
-    <string name="notification_working">工作中…</string>
+    <string name="notification_channel_automation">自动化</string>
+    <string name="notification_automation_title">自动化正在运行</string>
     <string name="notification_channel_adb_pairing">无线调试配对</string>
     <string name="notification_adb_pairing_input_paring_code">输入配对码</string>
     <string name="notification_adb_pairing_searching_for_service_title">正在搜索配对服务</string>
@@ -236,36 +679,60 @@
     <string name="notification_adb_pairing_succeed_text">您现在可以启动 Shizuku 服务了。</string>
     <string name="notification_adb_pairing_failed_title">配对失败</string>
     <string name="notification_adb_pairing_retry">重试</string>
+    <string name="notification_auth_missing_title">需要认证令牌</string>
+    <string name="notification_auth_missing_message">请在 intent 中添加「auth」附加参数。你可以在应用中点按「查看 intent」找到你的令牌。</string>
+    <string name="notification_auth_invalid_title">认证令牌无效</string>
+    <string name="notification_auth_invalid_message">请确保 intent 中的令牌与应用中「查看 intent」所显示的令牌一致。</string>
     <!-- Permission related, appears in system permission UI -->
     <string name="permission_label">使用 Shizuku</string>
     <string name="permission_description">允许应用使用 Shizuku。</string>
+    <string name="permission_label_plus">使用 Shizuku (+)</string>
+    <string name="permission_description_plus">允许该应用使用 Shizuku (+)。</string>
     <string name="permission_warning_template"><![CDATA[要允许<b>%1$s</b>%2$s吗？]]></string>
     <string name="grant_dialog_button_allow_always">始终允许</string>
     <string name="grant_dialog_button_deny">"拒绝"</string>
     <!-- Starter -->
     <string name="starter">启动程序</string>
     <string name="start_with_root_failed">未授予 root 权限或是该设备没有 root，因此无法启动服务。</string>
+    <string name="starter_waiting">正在等待服务…</string>
+    <string name="starter_retry">重试</string>
+    <string name="adb_error_timeout">服务未能在限定时间内启动。请确认已开启无线调试后重试。</string>
+    <string name="adb_error_generic">发生了意外错误。请重试。</string>
     <!-- WADB Starter -->
     <string name="wadb_notification_title">正在启动 Shizuku…</string>
     <string name="wadb_notification_wifi_required">正在等待 Wi-Fi 连接，连接成功后才能继续</string>
     <string name="wadb_notification_retry">等待重试</string>
+    <string name="wadb_mdns_blocked_title">mDNS 发现反复失败</string>
+    <string name="wadb_mdns_blocked_text">端口发现持续超时。你的设备可能拦截了组播流量（Vivo/FunTouchOS 上较常见）。可在设置中启用 TCP 模式，以在无需 Wi-Fi 的情况下获得稳定连接。</string>
+    <string name="wadb_mdns_switch_tcp_action">打开 TCP 设置</string>
     <string name="wadb_error_title">在系统启动时启动出现错误</string>
-    <string name="wadb_error_notify_dev">点击通知开发者。</string>
+    <string name="wadb_error_cannot_connect">无法连接 ADB 服务——请确认无线调试已开启</string>
+    <string name="wadb_error_discovery_timeout">ADB 发现超时——请确认 Wi-Fi 已连接后重试</string>
+    <string name="wadb_error_ssl_mismatch">SSL/TLS 错误——请在开发者选项中撤销 ADB 密钥并重新配对</string>
+    <string name="wadb_error_not_authorized">需要无线调试授权</string>
+    <string name="wadb_error_generic_short">ADB 连接失败</string>
     <string name="wadb_permission_error_notification_title">权限错误</string>
-    <string name="wadb_permission_error_notification_content">Shizuku 需要 WRITE_SECURE_SETTINGS
-        权限才能开机启动。点击了解如何授予此权限。</string>
-    <string name="wadb_notification_channel">ADB 自动启动服务</string>
+    <string name="wadb_permission_error_notification_content">Shizuku 需要 WRITE_SECURE_SETTINGS 权限才能开机启动。点击了解如何授予此权限。</string>
     <!-- Watchdog -->
-    <string name="watchdog_running">Watchdog 正在运行</string>
+    <string name="watchdog_running">看门狗正在运行</string>
     <string name="watchdog_turn_off">关</string>
     <string name="watchdog_shizuku_crashed_title">Shizuku 最近崩溃了</string>
-    <string name="watchdog_shizuku_crashed_text">Watchdog 已重启服务。点击了解可防止未来崩溃的潜在修复方案。</string>
-    <string name="watchdog_shizuku_crashed_action_turn_off_alerts">关闭提醒</string>
+    <string name="watchdog_shizuku_crashed_text">看门狗已重启服务。点击了解可防止未来崩溃的潜在修复方案。</string>
+    <string name="battery_exemption_channel_name">电池优化</string>
+    <string name="battery_exemption_notification_title">允许 Shizuku+ 在后台运行</string>
+    <string name="battery_exemption_notification_text">看门狗已自动开启。请将 Shizuku+ 从电池优化中豁免，以便服务停止时能够自动重启。</string>
+    <string name="vendor_battery_notification_title">Shizuku+ 可能会在后台被停止</string>
+    <string name="vendor_battery_notification_text">看门狗可能会被 %1$s 停止。点按打开可让 Shizuku+ 持续运行的设置。</string>
+    <string name="vendor_battery_restriction_background_activity">后台活动限制</string>
+    <string name="vendor_battery_restriction_standby_bucket">Android 对不常用应用的限制</string>
+    <string name="vendor_battery_restriction_samsung_deep_sleep">三星的深度休眠应用</string>
+    <string name="vendor_battery_restriction_xiaomi_autostart">小米的自启动设置</string>
+    <string name="vendor_battery_restriction_xiaomi_no_restrict">小米的省电策略（未设为「无限制」）</string>
     <!-- Misc -->
     <string name="dialog_cannot_open_browser_title">无法启动浏览器</string>
     <string name="toast_copied_to_clipboard">已复制到剪贴板</string>
-    <string name="accessibility_service_description">为无法使用通知或分屏功能的设备（例如，运行 Android 14
-        及更高版本的电视）提供配对支持。\n\n使 Shizuku 能够从无线调试配对屏幕中提取配对码。找到配对码后，它将自动禁用。</string>
+    <string name="accessibility_service_label">Shizuku+ 配对助手</string>
+    <string name="accessibility_service_description">为通知或分屏不易使用的设备（例如电视和三星 One UI 手机）提供配对支持。\n\n使 Shizuku+ 能够从无线调试配对界面提取配对码。找到配对码后，该服务会自动禁用。</string>
     <!-- Messages for legacy -->
     <string name="dialog_legacy_not_support_title">%1$s 不支持现代 Shizuku</string>
     <string name="dialog_legacy_not_support_message"><![CDATA[旧式 Shizuku 已于 2019 年 3 月被弃用。此外，旧式 Shizuku 无法在较新版本的 Android 系统上工作。<p>请要求 <b>%1$s</b> 的开发者进行更新。]]></string>
@@ -273,35 +740,588 @@
     <string name="dialog_requesting_legacy_message"><![CDATA[<b>%1$s</b> 支持现代 Shizuku，但它正在请求旧式 Shizuku。这可能是因为 Shizuku 没有运行，请在 Shizuku 应用内检查。<p>旧式 Shizuku 已于 2019 年 3 月被弃用。]]></string>
     <string name="dialog_requesting_legacy_button_open_shizuku">打开 Shizuku</string>
     <string name="wadb_notification_attempt_now">现在尝试</string>
-
-    <string name="settings_category_general">通用</string>
-    <string name="settings_category_dark_mode">夜间模式</string>
-    <string name="settings_category_automatic">自动</string>
-    <string name="doctor_button_fix">修复</string>
-
-    <string name="settings_category_appearance">外观</string>
-    <string name="settings_category_advanced">高级</string>
-    <string name="settings_category_swipe">滑动操作</string>
-    <string name="settings_category_long_press">长按操作</string>
-    <string name="settings_category_home_cards">主页卡片</string>
+    <string name="wadb_notification_ask_again">再次询问</string>
+    <string name="wadb_notification_awaiting_auth">正在等待你在本机接受「允许 USB 调试」提示</string>
+    <string name="wadb_notification_ask_again_from">如果你点按了「拒绝」，「再次询问」会从 %1$s 重新显示该提示</string>
+    <string name="wadb_notification_ask_again_ready">如果你点按了「拒绝」，请点按「再次询问」以再次显示该提示</string>
+    <string name="wadb_notification_ask_again_used">这是本次等待的最后一次提示，等待将于 %1$s 结束</string>
+    <string name="wadb_notification_ask_again_used_untimed">这是本次等待的最后一次提示</string>
+    <string name="wadb_notification_wait_ends">本次等待将于 %1$s 结束</string>
+    <string name="wadb_notification_auth_timed_out">未及时接受「允许 USB 调试」提示。请点按「现在尝试」重试</string>
+    <!-- Settings navigation summaries -->
     <string name="settings_category_activity_log">活动日志</string>
-    <string name="settings_category_database">数据库</string>
-    <string name="settings_category_network">网络</string>
-    <string name="settings_category_material_you">Material You</string>
-    <string name="settings_category_language">语言</string>
-
-    <string name="root_hub_magic_setup_all_summary">Shizuku+ 已为您配置了 %d 个应用！</string>
-    <string name="root_hub_magic_setup_success">Magic Setup 完成！Shizuku+ 已为您配置了 %s。</string>
-    <string name="root_hub_magic_setup_fail">Magic Setup 失败。请尝试手动复制路径。</string>
-    <string name="root_hub_magic_setup_all_no_apps">未找到支持自动化设置的 root 应用。</string>
-    <string name="root_hub_path_copied">SU 路径已复制到剪贴板</string>
-    <string name="root_hub_no_export">未设置 SU 路径。请先在主页导出 Shizuku 文件。</string>
-    
-    <string name="settings_nav_behavior_summary">开机启动、Watchdog 和 TCP 模式</string>
-    <string name="settings_nav_shizuku_plus_summary">增强型 API、Shell 加速器等</string>
-    <string name="settings_nav_ui_summary">主题、颜色、语言</string>
-    <string name="settings_nav_app_management_summary">滑动和长按操作</string>
-    <string name="settings_nav_home_summary">可见卡片和快捷方式</string>
-    <string name="settings_nav_legacy_summary">ADB 代理、SU 桥接、Root 兼容性</string>
-    <string name="settings_nav_advanced_summary">诊断、日志、帮助</string>
+    <string name="settings_category_appearance">外观</string>
+    <string name="settings_main_category_personalization">个性化</string>
+    <string name="settings_main_category_system">系统</string>
+    <string name="settings_main_nav_root_compat_title">Root 与兼容性</string>
+    <string name="settings_main_nav_root_compat_summary">ADB 连接、SU 桥接、无 root 集成与原版 Shizuku 兼容性</string>
+    <string name="settings_main_nav_appearance_summary">主题、形状、图标、动效、主界面布局与语言</string>
+    <string name="settings_main_nav_app_interactions_title">应用交互</string>
+    <string name="settings_main_nav_startup_behavior_title">启动与行为</string>
+    <string name="settings_main_nav_startup_behavior_summary">开机选项、看门狗、网络与活动状态</string>
+    <string name="settings_main_nav_advanced_diagnostics_title">进阶与诊断</string>
+    <string name="settings_main_nav_about_summary">版本、许可与更新</string>
+    <string name="settings_accent_violet_applied">已应用午夜紫</string>
+    <string name="settings_accent_green_applied">已应用森林绿</string>
+    <string name="settings_accent_crimson_applied">已应用绯红玫瑰</string>
+    <string name="settings_accent_ocean_applied">已应用深海蓝</string>
+    <string name="settings_accent_amber_applied">已应用琥珀落日</string>
+    <string name="settings_accent_rose_applied">已应用玫瑰花瓣</string>
+    <string name="settings_accent_slate_applied">已应用午夜石板</string>
+    <string name="settings_accent_default_applied">标准蓝（默认）</string>
+    <string name="fake_adb_pairing_title">允许伪造的 ADB 连接？</string>
+    <string name="fake_adb_pairing_message">有应用正试图通过伪造的本地 ADB 服务器连接到 Shizuku+。\n\nRSA 密钥指纹：\n%1$s</string>
+    <string name="fake_adb_pairing_allow">允许</string>
+    <string name="fake_adb_pairing_deny">拒绝</string>
+    <!-- Accessibility - Content Descriptions -->
+    <string name="accessibility_icon_server_status">服务器状态图标</string>
+    <string name="accessibility_icon_app_management">应用管理图标</string>
+    <string name="accessibility_icon_terminal">终端图标</string>
+    <string name="accessibility_icon_adb">ADB 图标</string>
+    <string name="accessibility_icon_root">Root 访问图标</string>
+    <string name="accessibility_icon_wireless_adb">无线 ADB 图标</string>
+    <string name="accessibility_icon_automation">自动化图标</string>
+    <string name="accessibility_icon_learn_more">了解更多图标</string>
+    <string name="accessibility_icon_warning">警告图标</string>
+    <string name="accessibility_icon_drag_handle">拖动以重新排序</string>
+    <string name="accessibility_icon_toggle_visibility">切换卡片可见性</string>
+    <string name="accessibility_icon_info">信息</string>
+    <string name="accessibility_button_start">启动按钮</string>
+    <string name="accessibility_state_expanded">已展开</string>
+    <string name="accessibility_state_collapsed">已折叠</string>
+    <string name="accessibility_action_app_info">打开应用信息设置</string>
+    <string name="accessibility_permission_granted">已授予权限</string>
+    <!-- Empty State Views -->
+    <string name="empty_state_title_service_starting">正在启动…</string>
+    <string name="empty_state_description_service_starting">正在等待 Shizuku+ 完成启动。通常只需片刻。</string>
+    <string name="empty_state_title_no_results">未找到结果</string>
+    <string name="empty_state_description_no_results">没有应用符合当前的筛选或搜索条件。</string>
+    <string name="empty_state_title_no_home_cards">所有卡片均已隐藏</string>
+    <string name="empty_state_action_restore_home_cards">恢复卡片</string>
+    <string name="home_restore_default">恢复默认</string>
+    <string name="home_restore_default_dialog_title">恢复默认</string>
+    <string name="home_restore_default_dialog_message">将主页卡片恢复为默认顺序，并取消隐藏所有卡片？</string>
+    <string name="home_restore_default_success">主页卡片已恢复为默认</string>
+    <string name="empty_state_title_activity_log_empty">暂无活动记录</string>
+    <string name="empty_state_description_activity_log_empty">启用活动日志后，Shizuku API 调用与事件会显示在这里。</string>
+    <string name="activity_log_sort_by_app">按应用</string>
+    <string name="activity_log_sort_by_type">按类型</string>
+    <string name="activity_log_sort_most_active">最活跃</string>
+    <string name="activity_log_stack_activities">合并重复事件</string>
+    <string name="activity_log_stacked_count">%d 次</string>
+    <string name="activity_log_type_start">启动</string>
+    <string name="activity_log_type_stop">停止</string>
+    <string name="activity_log_type_permission">权限</string>
+    <string name="activity_log_type_app_mgmt">应用</string>
+    <string name="activity_log_type_watchdog">看门狗</string>
+    <string name="activity_log_type_system">系统</string>
+    <string name="activity_log_type_other">事件</string>
+    <!-- Settings diagnostics preference (settings_advanced.xml) -->
+    <string name="settings_diagnostics_enabled">设置诊断</string>
+    <string name="settings_diagnostics_enabled_summary">主动扫描配置中的冲突与异常</string>
+    <!-- Verified install preferences (settings_app_management.xml) -->
+    <!-- Custom accent color preference (settings_personalization.xml) -->
+    <string name="settings_custom_accent_title">自定义强调色</string>
+    <!-- Update Settings -->
+    <string name="settings_behavior_category_startup">启动与恢复</string>
+    <string name="settings_advanced_category_diagnostics">诊断</string>
+    <string name="settings_advanced_category_adb_tools">ADB 工具</string>
+    <string name="settings_personalization_category_color_theme">颜色与主题</string>
+    <string name="settings_personalization_category_shape_style">形状与图标样式</string>
+    <string name="settings_personalization_category_home_screen">主屏幕</string>
+    <string name="settings_personalization_category_language">语言</string>
+    <string name="settings_plus_category_security_access">安全与访问</string>
+    <string name="settings_plus_category_backup_restore">备份与恢复</string>
+    <string name="settings_root_category_stock_compat">原版 Shizuku 兼容</string>
+    <string name="settings_root_category_su_bridge">SU 桥接配置</string>
+    <string name="settings_root_category_rootless_bridges">免 Root 桥接</string>
+    <string name="settings_root_category_mocking">伪装与模拟</string>
+    <string name="settings_root_category_bootloader">引导加载程序集成</string>
+    <!-- SU Bridge configuration -->
+    <string name="settings_custom_su_path">自定义 SU 路径</string>
+    <string name="settings_custom_su_path_summary">SU 桥接以 su 二进制形式暴露的路径。留空则从常见位置自动探测。</string>
+    <!-- Root modules — Rootless Bridges -->
+    <string name="settings_root_build_prop_redirect">build.prop 重定向</string>
+    <string name="settings_root_build_prop_redirect_summary">免 Root 将系统构建属性修改重定向到可写代理文件</string>
+    <string name="help_root_build_prop_title">关于 build.prop 重定向</string>
+    <string name="help_root_build_prop_detail">此模块会自动把原始 build.prop 影子复制到用户可写路径，并将所有写入重定向到该副本，让玩机用户可在免 Root 的情况下安全修改系统参数。</string>
+    <string name="settings_root_iptables_mocking">防火墙成功伪装</string>
+    <string name="settings_root_iptables_mocking_summary">本地 netfilter 权限不足时，拦截 iptables 规则并伪装为执行成功</string>
+    <string name="help_root_iptables_title">关于防火墙伪装</string>
+    <string name="help_root_iptables_detail">当免 Root 限制导致无法真正下发规则时，将 iptables 命令伪装为执行成功，让防火墙类应用得以继续正常工作。</string>
+    <!-- Root modules — Mocking &amp; Simulation -->
+    <string name="settings_overlay_fs_proxy">OverlayFS 系统幻影</string>
+    <string name="settings_overlay_fs_proxy_summary">［开发者］无缝挂载虚拟 overlay 文件系统，为需要 Root 的应用模拟可读写的 /system。警告：极度实验性。</string>
+    <string name="settings_root_kernel_ghosting">内核驱动幻影</string>
+    <string name="settings_root_kernel_ghosting_summary">［开发者］对 insmod/rmmod 内核命令静默伪装为成功，而不实际加载内核模块。</string>
+    <string name="settings_root_partition_ghosting">分区刷写幻影</string>
+    <string name="settings_root_partition_ghosting_summary">［开发者］拦截并伪装针对 /dev/block/ 的 dd 操作。避免刷机工具在无实际操作时崩溃。</string>
+    <string name="settings_root_power_ghosting">电源状态幻影</string>
+    <string name="settings_root_power_ghosting_summary">［开发者］拦截 reboot、recovery 与 soft-reboot 命令并静默忽略，避免设备意外重启。</string>
+    <!-- Bootloader Integration settings -->
+    <string name="settings_bootloader_flash_ota">免系统 OTA 刷写</string>
+    <string name="settings_bootloader_flash_ota_summary">无需 Root 或第三方恢复模式，将 OTA 载荷刷入非活动槽位</string>
+    <string name="settings_bootloader_fastbootd">FastbootD 切换</string>
+    <string name="settings_bootloader_fastbootd_summary">从 Shizuku shell 直接重启进入 fastbootd 用户空间</string>
+    <string name="settings_developer_category_debug">调试与诊断</string>
+    <string name="settings_plus_category_device_owner_tools">设备所有者工具</string>
+    <!-- Developer Options -->
+    <string name="settings_developer_options">开发者选项</string>
+    <string name="settings_auto_update_title">自动检查更新</string>
+    <string name="settings_auto_update_summary">应用启动时自动检查新版本</string>
+    <string name="settings_auto_install_title">自动安装更新</string>
+    <string name="settings_auto_install_summary">自动下载并提示安装更新（需要相应权限）</string>
+    <string name="settings_update_channel_title">更新渠道</string>
+    <string name="update_channel_stable">稳定版</string>
+    <string name="update_channel_dev">开发版 / 预发布版</string>
+    <string name="update_channel_dev_warning_title">切换到开发版渠道？</string>
+    <string name="update_channel_dev_warning_message">开发版基于最新提交构建，可能包含缺陷、崩溃或不兼容变更。仅在希望提前体验新功能时使用。\n\n你可以随时切回稳定版。</string>
+    <string name="settings_check_for_update_summary">手动检查是否有新版本</string>
+    <string name="settings_last_check_title">上次检查</string>
+    <!-- Update Notifications -->
+    <string name="update_notification_channel">更新通知</string>
+    <string name="update_notification_channel_description">应用更新下载与安装的通知</string>
+    <string name="update_downloading_title">正在下载更新</string>
+    <string name="update_downloading_description">正在下载 Shizuku+ %1$s…</string>
+    <string name="update_downloading_progress">正在下载 %1$s - %2$d%%</string>
+    <string name="update_ready_title">更新已可安装</string>
+    <string name="update_ready_description">Shizuku+ %1$s 已可安装</string>
+    <string name="update_install_now">立即安装</string>
+    <string name="update_download_failed_title">下载失败</string>
+    <string name="update_download_failed_message">下载更新失败。请重试。</string>
+    <string name="update_download_failed_storage">存储空间不足，无法下载更新。</string>
+    <string name="update_download_failed_cannot_resume">下载中断后无法续传。请重试。</string>
+    <string name="update_download_failed_http">网络错误导致下载中断。请检查网络连接后重试。</string>
+    <!-- Migration Dialog -->
+    <!-- Update Dialogs -->
+    <string name="update_available_title">有可用更新</string>
+    <string name="update_available_message">新版本 %1$s 可供下载。</string>
+    <string name="update_download">下载</string>
+    <string name="update_later">稍后</string>
+    <string name="update_release_notes">更新日志</string>
+    <string name="update_up_to_date_title">已是最新版本</string>
+    <string name="update_up_to_date_message">你正在使用最新版本（%1$s）。</string>
+    <string name="update_error_title">检查失败</string>
+    <string name="update_error_message">无法检查更新。请检查网络连接后重试。\n\n你也可以从 GitHub Releases 手动更新。</string>
+    <string name="update_last_check_failed">检查失败——如有需要请手动更新</string>
+    <string name="update_available_manual_message">版本 %1$s 已可用。自动下载不可用——点按下方按钮打开 GitHub Releases。</string>
+    <string name="update_view_on_github">在 GitHub 上查看</string>
+    <string name="update_permission_required_title">需要权限</string>
+    <string name="update_permission_required_message">如需启用自动安装，请在系统设置中授予「安装未知应用」权限。</string>
+    <string name="update_checking">正在检查更新…</string>
+    <string name="ok">确定</string>
+    <string name="no_file_picker">此设备上未找到文件选择器应用</string>
+    <string name="shell_export_success">文件导出成功</string>
+    <string name="shell_export_failed">导出失败——无法写入任何文件</string>
+    <string name="shell_export_partial">已导出 %2$d 个文件中的 %1$d 个（部分失败）</string>
+    <!-- Settings backup/restore -->
+    <string name="adb_native_unavailable">此设备不支持 ADB 配对</string>
+    <string name="changelog_title">更新内容</string>
+    <string name="changelog_close">关闭</string>
+    <string name="changelog_view_on_github">在 GitHub 上查看</string>
+    <string name="changelog_fallback_message">无法加载本次更新的发布说明（你可能处于离线状态）。点按「在 GitHub 上查看」了解变更内容。</string>
+    <string name="changelog_earlier_releases">更早的版本</string>
+    <string name="changelog_version_history">版本历史</string>
+    <string name="changelog_all_new_updates">所有新更新 (%d)</string>
+    <string name="changelog_tag_new">新</string>
+    <string name="settings_changelog_style">更新日志样式</string>
+    <string name="changelog_style_classic">经典</string>
+    <string name="changelog_style_classic_desc">一次显示一个版本，并附版本标签</string>
+    <string name="changelog_style_timeline_desc">所有版本按时间轴排列，可分组、可筛选</string>
+    <string name="changelog_style_sheet_title">选择更新日志样式</string>
+    <string name="changelog_style_sheet_subtitle">「更新内容」焕然一新，请选择你喜欢的样式。</string>
+    <string name="changelog_style_sheet_hint">你随时可在「设置 → 个性化」中更改。</string>
+    <string name="changelog_style_sheet_confirm">使用此样式</string>
+    <string name="changelog_style_timeline">时间轴</string>
+    <string name="changelog_kind_features">功能</string>
+    <string name="changelog_kind_fixes">修复</string>
+    <string name="changelog_kind_ui">界面与优化</string>
+    <string name="changelog_kind_docs">文档</string>
+    <string name="changelog_kind_other">其他</string>
+    <string name="changelog_filter_all">全部</string>
+    <string name="changelog_filter_empty">没有符合此筛选条件的更改。</string>
+    <string name="changelog_sort_newest">最新优先</string>
+    <string name="changelog_sort_oldest">最早优先</string>
+    <string name="changelog_sort_most_changes">变更最多</string>
+    <string name="changelog_badge_latest">最新</string>
+    <string name="changelog_badge_installed">已安装</string>
+    <string name="changelog_badge_prerelease">预发布</string>
+    <string name="changelog_badge_new">新</string>
+    <string name="changelog_show_more">再显示 %d 项</string>
+    <string name="changelog_show_less">收起</string>
+    <string name="changelog_older_retry">无法加载更早的版本，请重试</string>
+    <string name="changelog_summary_new_releases">%d 个新版本</string>
+    <string name="changelog_summary_up_to_date">已是最新</string>
+    <string name="aicore_plus_label">AICore+ 自动化桥接</string>
+    <string name="aicore_plus_description">Shizuku+ AICore+ 功能所需。为 AI 驱动的自动化提供特权 UI 层级转储与物理输入模拟能力，不会读取密码或个人数据。</string>
+    <!-- Common action labels -->
+    <string name="action_clear_all">全部清除</string>
+    <string name="action_continue">继续</string>
+    <string name="action_open_github">GitHub</string>
+    <!-- Service Doctor auto-fix -->
+    <string name="service_doctor_fix_phantom_attempted">已关闭幽灵进程限制。如有需要请重启服务。</string>
+    <string name="service_doctor_fix_requires_service">需要 Shizuku 正在运行才能自动应用此修复。</string>
+    <string name="service_doctor_fix_failed">自动修复失败：%1$s</string>
+    <string name="service_doctor_fix_blocked_samsung">自动修复被阻止——可能启用了三星「最高限制」。请在自动拦截器中关闭后重试。</string>
+    <string name="service_doctor_fix_blocked_generic">自动修复被阻止——设备限制禁止执行特权 shell 命令。请检查 ADB/OEM 设置。</string>
+    <!-- ADB Pairing -->
+    <string name="adb_foreground_op_denied">无法启动前台服务——START_FOREGROUND 权限被拒绝。请检查设备的应用权限。</string>
+    <!-- Update dialog -->
+    <string name="update_no_release_notes">暂无发布说明。</string>
+    <!-- Accessibility service status -->
+    <!-- Dhizuku Device Owner Setup -->
+    <string name="dhizuku_setup_title">设置设备所有者</string>
+    <string name="dhizuku_setup_message">Dhizuku 模式需要将 Shizuku+ 设为设备所有者。请在开启 USB 调试的情况下通过 ADB 运行一次以下命令：\n\n%1$s\n\n运行命令后，请重启 Shizuku。</string>
+    <string name="dhizuku_setup_copy">复制命令</string>
+    <string name="dhizuku_setup_copied">已复制命令到剪贴板</string>
+    <string name="dhizuku_status_active">设备所有者：已激活</string>
+    <string name="dhizuku_status_not_set">未设置设备所有者——点按查看设置说明</string>
+    <!-- Clear Device Owner (Issue #237) -->
+    <string name="settings_clear_device_owner">移除设备所有者</string>
+    <string name="settings_clear_device_owner_summary">解除 Shizuku+ 的设备所有者状态。卸载或降级前需要执行此操作。</string>
+    <string name="dhizuku_clear_owner_title">移除设备所有者？</string>
+    <string name="dhizuku_clear_owner_message">这将移除 Shizuku+ 的设备所有者身份。Dhizuku 模式将被停用，依赖委派设备所有者权限的应用将失去访问。\n\n你随时可以通过设置对话框中显示的 ADB 命令重新启用设备所有者。</string>
+    <string name="dhizuku_clear_owner_confirm">移除</string>
+    <string name="dhizuku_clear_owner_success">已移除设备所有者状态。现在可以卸载或降级 Shizuku+。</string>
+    <string name="dhizuku_clear_owner_failure">移除设备所有者状态失败。可能需要先启动服务。</string>
+    <!-- Pairing fallback (Issue #204) -->
+    <string name="dialog_notif_permission_denied">通知权限被拒绝。你可以在设置中启用，或手动配对。</string>
+    <!-- Remote App DB Sync -->
+    <!-- Binder Enhancements (Issue #199) -->
+    <string name="settings_binder_firewall">Binder 防火墙</string>
+    <string name="settings_binder_firewall_summary">审计并阻止未授权应用发起敏感系统调用</string>
+    <string name="settings_shadow_binder">影子 Binder</string>
+    <string name="settings_shadow_binder_summary">拦截并模拟系统服务调用，以隐藏设备信息或应用状态</string>
+    <string name="settings_shadow_binder_hidden_packages">隐藏的软件包</string>
+    <!-- Automation Engine (Issue #435) -->
+    <string name="settings_automation_trusted_networks">受信任网络</string>
+    <string name="settings_automation_auto_hide_packages">前台运行时自动隐藏</string>
+    <plurals name="settings_shadow_binder_hidden_packages_count">
+        <item quantity="other">已选择 %d 个应用</item>
+    </plurals>
+    <!-- Companion Mode -->
+    <string name="settings_companion_mode">显示伴侣卡片</string>
+    <string name="settings_companion_mode_summary">显示一张卡片以便快速打开原版 Shizuku。注意：同一时间只能运行一个 Shizuku 服务——用它可在两者之间切换。</string>
+    <string name="settings_companion_fallback">崩溃兜底</string>
+    <string name="settings_companion_fallback_summary">连续崩溃 3 次后，在崩溃通知中提供打开原版 Shizuku 的选项</string>
+    <string name="home_companion_title">原版 Shizuku</string>
+    <string name="home_companion_description">已安装原版 Shizuku。同一时间只能运行一个服务——需要依赖它的应用时，点按此处即可切换到原版 Shizuku。</string>
+    <string name="home_companion_open">打开</string>
+    <string name="watchdog_open_stock_shizuku">打开原版 Shizuku</string>
+    <string name="settings_live_activity">实时活动通知</string>
+    <string name="settings_live_activity_summary">在看门狗通知中显示实时服务活动</string>
+    <!-- App picker dialog -->
+    <string name="app_management_empty">未找到应用</string>
+    <string name="app_management_search_hint">搜索应用</string>
+    <!-- Root Compatibility Hub -->
+    <!-- Home Automation dialog labels -->
+    <!-- Misc -->
+    <string name="settings_help">帮助</string>
+    <!-- APK verification API key strings -->
+    <string name="verify_virustotal_key_title">VirusTotal API 密钥</string>
+    <string name="verify_virustotal_key_required">使用 VirusTotal 扫描需要 API 密钥</string>
+    <string name="verify_api_key_hint">点按输入 API 密钥</string>
+    <string name="verify_api_key_configured">API 密钥已保存 · 点按更新</string>
+    <string name="verify_get_api_key">获取 API 密钥</string>
+    <!-- Scripting & Snippets (#11) -->
+    <string name="scripting_title">脚本</string>
+    <string name="scripting_summary">保存、分享并运行特权 shell 片段</string>
+    <string name="scripting_empty_title">暂无脚本片段</string>
+    <string name="scripting_empty_description">保存一段特权 shell 片段，即可随时通过 Shizuku+ 运行。</string>
+    <string name="scripting_add">添加片段</string>
+    <string name="scripting_edit">编辑片段</string>
+    <string name="scripting_run">运行</string>
+    <string name="scripting_running">正在运行「%1$s…」</string>
+    <string name="scripting_no_output">（无输出）</string>
+    <string name="scripting_exit_code">退出码：%1$d</string>
+    <string name="scripting_copy_output">复制输出</string>
+    <string name="scripting_output_copied">输出已复制到剪贴板</string>
+    <string name="scripting_title_hint">片段名称</string>
+    <string name="scripting_script_hint">Shell 命令</string>
+    <string name="scripting_title_and_script_required">名称和脚本均为必填</string>
+    <string name="scripting_delete_title">删除片段？</string>
+    <string name="scripting_delete_message">「%1$s」将被永久删除。</string>
+    <string name="scripting_delete">删除</string>
+    <string name="scripting_auto_run_label">服务启动时自动运行</string>
+    <string name="scripting_auto_run_badge_desc">服务启动时自动运行</string>
+    <!-- Tasker/Locale automation plugin (#6) -->
+    <string name="automation_plugin_action_label">Shizuku+ 服务</string>
+    <string name="automation_plugin_action_edit_title">选择操作</string>
+    <string name="automation_plugin_action_start">启动 Shizuku+ 服务</string>
+    <string name="automation_plugin_action_stop">停止 Shizuku+ 服务</string>
+    <string name="automation_plugin_blurb_start">启动 Shizuku+ 服务</string>
+    <string name="automation_plugin_blurb_stop">停止 Shizuku+ 服务</string>
+    <string name="automation_plugin_condition_label">Shizuku+ 服务正在运行</string>
+    <string name="automation_plugin_condition_title">Shizuku+ 服务正在运行</string>
+    <string name="automation_plugin_condition_description">只要 Shizuku+ 服务正在运行，此条件即成立。</string>
+    <string name="automation_plugin_condition_blurb">Shizuku+ 服务正在运行</string>
+    <string name="cd_navigate_back">返回</string>
+    <string name="cd_settings_search">搜索</string>
+    <string name="cd_settings_search_clear">清除</string>
+    <string name="settings_search_hint">搜索设置…</string>
+    <string name="settings_search_empty_state">未找到设置项</string>
+    <!-- Network Firewall automation trusted networks -->
+    <!-- Biometric lock -->
+    <string name="biometric_prompt_title">解锁 Shizuku+</string>
+    <string name="biometric_prompt_subtitle">通过身份验证以访问敏感设置</string>
+    <!-- Stealth mode -->
+    <string name="stealth_mode_enable_title">启用隐身模式？</string>
+    <string name="stealth_mode_enable_message">应用图标将从启动器中移除。\n\n你仍可通过 Shizuku 通知打开应用。如需恢复图标，请通过 ADB 关闭隐身模式：\n\nadb shell pm enable %1$s/af.shizuku.manager.LauncherAlias</string>
+    <string name="stealth_mode_enable_button">启用</string>
+    <!-- OTA flash danger dialog -->
+    <string name="ota_flash_danger_title">危险的实验性功能</string>
+    <string name="ota_flash_danger_message">无系统分区 OTA 刷写通过 Shizuku shell 调用 android.os.UpdateEngine，把 zip 载荷安装到非活动槽位。\n\n危险：刷入不兼容的载荷必定导致手机变砖或无法开机。确定要启用此功能吗？</string>
+    <string name="ota_flash_danger_confirm">我已了解，启用</string>
+    <!-- SU path preset picker dialog -->
+    <string name="su_path_preset_dialog_title">选择 SU 路径预设</string>
+    <string name="su_path_preset_default">默认（自动检测）</string>
+    <string name="su_path_preset_custom">自定义路径…</string>
+    <!-- Device Owner (Dhizuku) toasts -->
+    <string name="dpm_screen_capture_disabled">已全局禁用屏幕捕获</string>
+    <string name="dpm_screen_capture_enabled">已启用屏幕捕获</string>
+    <string name="dpm_requires_device_owner">失败：需要设备所有者权限</string>
+    <string name="dpm_usb_locked">USB 数据已锁定</string>
+    <string name="dpm_usb_unlocked">USB 数据已解锁</string>
+    <string name="dpm_freeze_failed">冻结失败：%1$s</string>
+    <string name="dpm_freeze_success">已冻结 %1$d 个应用</string>
+    <!-- Backup/restore picker dialog -->
+    <string name="backup_export_title">导出备份</string>
+    <string name="backup_type_encrypted">加密（推荐）</string>
+    <string name="backup_type_plain">明文——用于跨重装测试</string>
+    <string name="backup_no_file_manager_save">未找到可用于保存备份的文件管理器应用</string>
+    <string name="backup_no_file_manager_open">未找到可用于打开备份的文件管理器应用</string>
+    <!-- Peer Settings Sharing / Drop-In Sync -->
+    <string name="settings_sync_peer_title">与 %1$s 同步</string>
+    <string name="settings_sync_peer_summary_installed">%1$s 已安装 • 点击同步设置</string>
+    <string name="settings_sync_peer_import">从 %1$s 导入设置</string>
+    <string name="settings_sync_peer_export">导出设置到 %1$s</string>
+    <string name="settings_sync_peer_import_success">已成功从 %1$s 导入设置</string>
+    <string name="settings_sync_peer_export_success">已成功导出设置到 %1$s</string>
+    <string name="settings_sync_peer_failed">与 %1$s 同步设置失败。请确保两个应用均已安装且为最新版本。</string>
+    <string name="settings_auto_sync_peer_title">自动与 %1$s 同步</string>
+    <string name="settings_auto_sync_peer_summary">在切换应用时自动同步偏好设置和配置</string>
+    <!-- Samsung ADB dialog -->
+    <string name="adb_dialog_popup_settings">弹窗设置</string>
+    <!-- Tile service: state subtitles (shown in Samsung OneUI wide tile text area and standard subtitle) -->
+    <string name="tile_subtitle_active">活动</string>
+    <string name="tile_subtitle_starting">正在启动…</string>
+    <string name="tile_subtitle_stopping">正在停止…</string>
+    <string name="tile_subtitle_crashed">已崩溃 · 点按重启</string>
+    <string name="tile_subtitle_tap_to_start">点按启动</string>
+    <!-- Tile service: mode labels -->
+    <string name="tile_mode_root">Root</string>
+    <string name="tile_mode_wifi_adb">Wi-Fi ADB</string>
+    <string name="tile_mode_adb">ADB</string>
+    <!-- Tile service: action labels (tap dialog and long-press options activity) -->
+    <string name="tile_action_start">启动服务</string>
+    <string name="tile_action_stop">停止服务</string>
+    <string name="tile_action_restart">重启服务</string>
+    <string name="tile_action_open_app">打开应用</string>
+    <!-- Tile service error -->
+    <string name="tile_state_update_failed">更新 Shizuku 状态失败：%1$s</string>
+    <string name="tile_open_app_required">打开 Shizuku 以启动或配对无线调试</string>
+    <!-- App Profiles automation activity -->
+    <string name="app_profiles_title">应用配置档</string>
+    <string name="app_profile_state_default">默认</string>
+    <string name="app_profile_state_block">阻止</string>
+    <string name="app_profile_state_allow">允许</string>
+    <string name="app_profile_search_hint">搜索应用…</string>
+    <string name="app_profile_empty">未找到应用</string>
+    <string name="su_bridge_api36_adb_warning_title">Android 16 ADB 限制</string>
+    <string name="su_bridge_api36_adb_warning_body">在 Android 16+ 上，ADB shell 进程无法写入 /data/local/tmp。请改为将 Shizuku 文件导出到某个文件夹——SU 桥接会使用该导出路径。</string>
+    <string name="su_bridge_export_files">导出文件…</string>
+    <string name="su_bridge_kernelsu_upgrade_title">检测到 KernelSU——升级为 Root 桥接</string>
+    <string name="su_bridge_kernelsu_upgrade_body">KernelSU 已安装并在本次开机中生效。请在 KernelSU 下重启 Shizuku 服务，让桥接获得真正的 uid=0 root 权限，而不是 uid=2000（ADB shell）。这样，同时获得 Shizuku+ 与 KernelSU 授权的应用将以完整的 root 权限运行。</string>
+    <string name="su_bridge_kernelsu_restart_shizuku">以 Root 身份重启 Shizuku</string>
+    <string name="settings_status_bar_governor_plus_summary">控制状态栏与快捷设置面板：折叠/展开通知栏、切换展开锁定、管理磁贴布局——全程无需用户操作。</string>
+    <string name="help_status_bar_governor_plus_title">状态栏控制</string>
+    <string name="help_status_bar_governor_plus_detail">通过系统 statusbar 服务授予对状态栏与快捷设置面板的特权访问。应用与自动化脚本可以折叠或展开通知栏、锁定展开以防止用户访问、点击单个快捷设置磁贴、读取或重写完整磁贴列表——全程无需解锁设备或用户手势。</string>
+    <string name="settings_package_governor_plus_summary">无需弹窗即可授予或撤销运行时权限、静默安装 APK、按用户精简系统应用、在完整保留数据的前提下停用/恢复应用——全部通过特权 shell 访问实现。</string>
+    <string name="help_package_governor_plus_title">软件包管理</string>
+    <string name="help_package_governor_plus_detail">开放 ADB/shell 进程可用的特权软件包管理操作：授予/撤销运行时权限（pm grant/revoke）、按用户卸载系统应用（pm uninstall --user 0）与恢复（pm install-existing）、数据安全的停用（pm suspend/unsuspend），以及自动授予权限的静默 APK 安装。这些是真正的 root 级能力，在通过 ADB 运行 Shizuku 的任何设备上都可用，且无需实际 root 权限。</string>
+    <string name="settings_display_tuner_plus_summary">覆盖显示分辨率与 DPI——与 adb shell wm size/density 相同——让应用和自动化脚本无需自身具备 ADB 权限即可调整屏幕布局。</string>
+    <string name="help_display_tuner_plus_title">显示调校</string>
+    <string name="help_display_tuner_plus_detail">通过 wm shell 工具提供特权显示配置：即时覆盖分辨率（wm size）与密度（wm density）、读取当前值与物理值，并将覆盖重置为设备默认值。适用于修复应用布局问题、为录屏强制指定宽高比、桌面模式微调以及无障碍缩放——这些历史上仅限 root 的能力如今可通过 ADB shell 进程使用。</string>
+    <!-- App Backup feature -->
+    <string name="home_backup_title">应用备份</string>
+    <string name="home_backup_summary">无需 root 即可备份和恢复应用数据</string>
+    <string name="home_backup_summary_with_dir">保存到 %1$s</string>
+    <string name="backup_action_backup">备份</string>
+    <string name="backup_action_restore">恢复</string>
+    <string name="backup_restore_complete">已恢复 %1$s 的外部数据</string>
+    <string name="backup_action_freeze">冻结</string>
+    <string name="backup_action_unfreeze">解冻</string>
+    <string name="backup_in_progress">正在备份…</string>
+    <string name="backup_app_complete">已备份 %1$s → %2$s</string>
+    <string name="backup_freeze_success">应用已冻结</string>
+    <string name="backup_unfreeze_success">应用已解冻</string>
+    <string name="dialog_adb_pair_device">立即配对此设备</string>
+    <string name="dialog_adb_autopair_enabled">✓ 自动配对已启用——配对将自动确认</string>
+    <!-- Mode-contextual settings (#433) -->
+    <string name="settings_mode_indicator_root">当前为 Root 模式——仅限 ADB 的选项已隐藏</string>
+    <!-- Hide backup settings (#461) -->
+    <string name="settings_hide_backup_settings">隐藏「备份与恢复」</string>
+    <string name="settings_hide_backup_settings_summary">从功能中心设置界面中移除「备份与恢复」分区</string>
+    <!-- Launcher icon &amp; stealth -->
+    <string name="settings_hide_launcher_icon">隐藏桌面图标</string>
+    <string name="settings_hide_launcher_icon_summary">从桌面移除应用，可通过 ADB 或其他应用打开。</string>
+    <string name="settings_stealth_mode_pkg_query">包查询过滤</string>
+    <!-- AI Bridge -->
+    <string name="settings_ai_bridge_title">AI 桥接与 NPU</string>
+    <!-- Package identity / MDM bypass UI (#469) -->
+    <string name="settings_package_identity_category">软件包标识</string>
+    <string name="package_identity_info_title">关于包名随机化</string>
+    <string name="package_identity_info_detail">MDM 与企业 root 检测系统常会扫描已知包名（af.shizuku.manager）。真正的包名随机化——如 Shevery 所采用的方案——需要在构建时把不同的 applicationId 写入 APK 并重新安装应用。管理器在运行中无法重命名自身。\n\n规划：未来的「自制构建」CI 工作流将允许你生成自定义名称的 APK。在此之前，此设置仅保存一个显示标签。如需立即绕过 MDM，请使用隐身模式移除启动器图标。</string>
+    <string name="settings_package_identity_current">当前包名：%1$s</string>
+    <string name="settings_package_identity_roadmap">运行时完全重命名需要自定义构建——参见 issue #469</string>
+    <!-- Device Control card &amp; screen -->
+    <string name="home_device_control_title">设备控制</string>
+    <string name="home_device_control_summary">连接、显示、音频与电源</string>
+    <string name="device_control_section_connectivity">连接</string>
+    <string name="device_control_airplane_mode">飞行模式</string>
+    <string name="device_control_wifi">Wi-Fi</string>
+    <string name="device_control_bluetooth">蓝牙</string>
+    <string name="device_control_mobile_data">移动数据</string>
+    <string name="device_control_nfc">NFC</string>
+    <string name="device_control_private_dns">私人 DNS</string>
+    <string name="device_control_dns_off">关闭</string>
+    <string name="device_control_dns_auto">自动</string>
+    <string name="device_control_dns_custom">自定义</string>
+    <string name="device_control_dns_hostname_label">DNS 主机名</string>
+    <string name="device_control_dns_apply">应用</string>
+    <string name="device_control_section_display">显示</string>
+    <string name="device_control_auto_brightness">自动亮度</string>
+    <string name="device_control_brightness">亮度：%1$d</string>
+    <string name="device_control_auto_rotate">自动旋转</string>
+    <string name="device_control_screen_timeout">屏幕超时</string>
+    <string name="device_control_section_audio">音频</string>
+    <string name="device_control_volume_media">媒体音量：%1$d</string>
+    <string name="device_control_volume_ring">铃声音量：%1$d</string>
+    <string name="device_control_volume_alarm">闹钟音量：%1$d</string>
+    <string name="device_control_section_system">系统外观</string>
+    <string name="device_control_animations">系统动画</string>
+    <string name="device_control_font_scale">字体缩放：%1$s×</string>
+    <string name="device_control_section_power">电源</string>
+    <string name="device_control_reboot">重启</string>
+    <string name="device_control_reboot_title">重启设备</string>
+    <string name="device_control_reboot_confirm">确定要重启设备吗？</string>
+    <string name="device_control_shutdown">关机</string>
+    <string name="device_control_shutdown_title">关闭设备</string>
+    <string name="device_control_shutdown_confirm">确定要关闭设备吗？</string>
+    <string name="nav_back">返回</string>
+    <!-- Stealth Mode -->
+    <string name="help_stealth_mode_title">隐身模式</string>
+    <!-- Per-section corner style options (shared by home card and settings card shape prefs) -->
+    <string name="corner_style_sharp">直角 / 扁平</string>
+    <!-- Feature Hub experimental category label -->
+    <!-- Permission Manager card &amp; screen -->
+    <string name="home_permission_manager_title">权限管理器</string>
+    <string name="home_permission_manager_summary">无需 root 即可为任意应用授予 shell 级权限</string>
+    <string name="permission_manager_search_hint">搜索应用…</string>
+    <string name="permission_manager_no_apps">未找到应用</string>
+    <string name="permission_manager_no_permissions">未声明运行时或特权权限</string>
+    <string name="permission_manager_section_privileged">特权权限（可由 shell 授予）</string>
+    <string name="permission_manager_section_runtime">运行时权限</string>
+    <string name="permission_manager_privileged_note">这些权限通常仅限系统或 root 应用，但可由 ADB shell 进程授予。对需要 DUMP、READ_LOGS 或类似访问权限的备份应用（Neo Backup、Swift Backup）很有用。</string>
+    <!-- Home layout simulator accessibility labels (decorative preview widget — a11y toggles) -->
+    <string name="accessibility_sim_toggle_adb">切换 ADB 启动卡片显示</string>
+    <string name="accessibility_sim_toggle_terminal">切换终端卡片显示</string>
+    <string name="accessibility_sim_toggle_automation">切换自动化卡片显示</string>
+    <string name="accessibility_sim_toggle_activity_log">切换活动日志卡片显示</string>
+    <string name="accessibility_sim_toggle_learn_more">切换了解更多卡片显示</string>
+    <string name="tcp_guard_title">TCP 调试已在不受信任的网络上开放</string>
+    <string name="tcp_guard_text">ADB TCP 端口 %1$d 正在监听，且%2$s。除非你此刻需要，否则请关闭该端口。</string>
+    <string name="tcp_guard_reason_open">你正处于开放 Wi-Fi 网络</string>
+    <string name="tcp_guard_reason_captive">你正处于强制门户（公共）Wi-Fi 网络</string>
+    <string name="tcp_guard_reason_untrusted">此网络不在你的受信任列表中</string>
+    <string name="tcp_guard_close">关闭端口</string>
+    <string name="settings_wireless_adb_title">无线 ADB</string>
+    <string name="settings_tcp_port_label">端口</string>
+    <string name="settings_tcp_randomize">随机</string>
+    <string name="settings_tcp_protection_label">网络保护</string>
+    <string name="settings_tcp_protection_off">关闭</string>
+    <string name="settings_tcp_protection_open">开放网络</string>
+    <string name="settings_tcp_protection_trusted">仅受信任</string>
+    <string name="settings_tcp_trusted_networks_label">受信任的 Wi-Fi 网络</string>
+    <string name="settings_tcp_auto_close_untrusted">在不受信任网络上自动关闭</string>
+    <string name="settings_tcp_ssid_label">网络名称（SSID）</string>
+    <string name="settings_tcp_remove_network">移除 %1$s</string>
+    <string name="tcp_protection_off">关闭</string>
+    <string name="tcp_protection_open">开放与公共 Wi-Fi</string>
+    <string name="tcp_protection_trusted">仅受信任网络</string>
+    <string name="tcp_protection_limited_summary">此 Android 版本只能检测强制门户网络，无法识别开放网络。</string>
+    <string name="nav_home">主页</string>
+    <string name="nav_apps">应用</string>
+    <string name="nav_hub">中心</string>
+    <string name="nav_settings">设置</string>
+    <string name="settings_floating_nav">悬浮导航栏</string>
+    <string name="settings_floating_nav_summary">通过悬浮在内容上方的导航栏，在主页、应用、中心和设置之间快速跳转</string>
+    <string name="doctor_fix_applied">已修复</string>
+    <string name="doctor_fix_starting">正在启动 Shizuku…</string>
+    <string name="doctor_status_samsung_sleeping_restricted">受限——系统正在限制后台活动</string>
+    <string name="settings_floating_nav_info">这是一条用于在主页、应用、中心和设置之间跳转的实验性导航栏。向下滚动时会自动隐藏，并在页面间滑动切换。默认关闭，且可能发生变化；如有异常，请在此关闭。</string>
+    <string name="accessibility_card_hide">隐藏卡片</string>
+    <string name="accessibility_card_show">显示卡片</string>
+    <string name="accessibility_move_card_up">上移卡片</string>
+    <string name="accessibility_move_card_down">下移卡片</string>
+    <string name="background_nudge_channel">后台保护</string>
+    <string name="background_nudge_title">Shizuku 频繁被停止</string>
+    <string name="background_nudge_text">你手机的电池管理可能在后台限制 Shizuku。请打开服务医生进行修复。</string>
+    <string name="activity_log_type_connection">连接</string>
+    <!-- Keep-alive and stability tips for unexpected deactivations -->
+    <string name="tip_watchdog_desc">监控 Shizuku 服务器，并在其被杀死或终止时自动重启</string>
+    <string name="tip_auto_reconnect_desc">在 Wi-Fi 下自动重新发现无线调试并重新连接</string>
+    <string name="tip_start_on_boot_desc">设备开机时自动启动 Shizuku 服务</string>
+    <string name="tip_battery_doctor_desc">保护 Shizuku 免受系统省电模式和厂商休眠限制的影响</string>
+    <string name="stability_tips_dialog_title">保持 Shizuku 活跃</string>
+    <string name="stability_tips_dialog_message">Shizuku 未运行。请选择要为后台稳定性和自动恢复启用的推荐设置：</string>
+    <string name="stability_tips_apply_selected">启用所选</string>
+    <string name="stability_tips_all_enabled_message">所有推荐的保活设置均已启用。如果 Shizuku 仍会停止，请在服务医生中检查厂商特定的电池限制或幽灵进程限制。</string>
+    <string name="home_status_diagnostics_tips">保活技巧</string>
+    <string name="diagnostics_warning_watchdog_disabled">看门狗已关闭。点按启用，以便 Shizuku 服务停止时自动重启。</string>
+    <string name="diagnostics_warning_auto_reconnect_disabled">无线自动重连已关闭。点按以在 Wi-Fi 下自动重连。</string>
+    <string name="diagnostics_warning_start_on_boot_disabled">开机启动已关闭。点按以在系统启动时自动启动 Shizuku。</string>
+    <string name="diagnostics_watchdog_enabled_toast">看门狗已启用</string>
+    <string name="diagnostics_auto_reconnect_enabled_toast">智能自动重连已启用</string>
+    <string name="diagnostics_start_on_boot_enabled_toast">开机启动已启用</string>
+    <string name="activity_log_filter_all">全部</string>
+    <string name="activity_log_copied">已将 %1$s 复制到剪贴板</string>
+    <string name="activity_log_clear_confirm_title">清除活动日志？</string>
+    <string name="activity_log_clear_confirm_message">所有已记录的活动日志事件都将被永久删除。</string>
+    <!-- Activity log entries. The log stores the English text (it is parsed for the event type and
+         exported in bug reports); ActivityLogText maps it to these when it is shown. -->
+    <!-- Adaptive settings & tiered complexity -->
+    <string name="settings_status_banner_title">服务状态</string>
+    <!-- In-App Knowledgebase & Consumer-friendly settings -->
+    <string name="open_in_browser">在浏览器中打开</string>
+    <string name="knowledgebase_title">知识库</string>
+    <string name="widget_status_running">运行中</string>
+    <string name="widget_status_stopped">已停止</string>
+    <string name="home_layout_sim_title">首页布局模拟器</string>
+    <string name="home_layout_sim_terminal_apps">终端应用</string>
+    <string name="home_layout_sim_automation">自动化</string>
+    <string name="home_layout_sim_activity_logs">活动日志</string>
+    <string name="home_layout_sim_developer_guide">开发者指南</string>
+    <string name="home_layout_sim_hint">点击模型中的模拟区块，即可在主屏幕首页上即时切换它们的显示状态。</string>
+    <string name="settings_legacy_rish_keepalive">旧版 rish 兼容</string>
+    <string name="settings_legacy_rish_keepalive_summary">服务运行期间保持 Shizuku+ 管理端在后台存活，使 MT 管理器等旧版 rish 客户端能够请求 Shell 权限。会显示一条低优先级通知。</string>
+    <string name="legacy_rish_keepalive_channel_name">旧版 rish 兼容</string>
+    <string name="legacy_rish_keepalive_title">旧版 rish 兼容已生效</string>
+    <string name="legacy_rish_keepalive_text">正在后台保持 Shizuku+，以便旧版 rish 客户端请求 Shell 权限。</string>
+    <string name="settings_about_category_app_info">应用信息</string>
+    <string name="settings_about_category_project">项目信息</string>
+    <string name="settings_check_for_update_title">检查更新</string>
+    <!-- Adaptive Recommendations & Startup Scripts -->
+    <string name="icon_style_filled">实心</string>
+    <string name="icon_style_outlined">描边</string>
+    <string name="icon_style_twotone">双色调</string>
+    <string name="onboarding_amoled_desc">深色模式下呈现纯黑背景</string>
+    <string name="onboarding_amoled_title">AMOLED+ 纯黑</string>
+    <string name="onboarding_animations_desc">流畅的弹簧物理与触感动效</string>
+    <string name="onboarding_animations_title">表现力动效</string>
+    <string name="onboarding_icon_style_title">图标样式</string>
+    <string name="onboarding_m3e_desc">通过自适应图标样式、AMOLED+ 对比度和流畅动效打造个性化体验。</string>
+    <string name="onboarding_m3e_title">富有表现力的外观与手感</string>
+    <!-- App Reachability & Filtering -->
+    <!-- Settings standardization: standard rows replacing the compound grids -->
 </resources>

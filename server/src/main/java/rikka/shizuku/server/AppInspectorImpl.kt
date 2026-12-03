@@ -12,10 +12,18 @@ import af.shizuku.common.compat.Android17Compat
 import af.shizuku.common.util.UserHandleCompat
 import rikka.hidden.compat.ActivityManagerApis
 import rikka.shizuku.server.api.IContentProviderUtils
+import rikka.shizuku.server.util.InputValidationUtils
+import rikka.shizuku.server.util.ShellExecutor
 import java.io.File
 import java.nio.file.Files
 
-class AppInspectorImpl : IAppInspector.Stub() {
+/** @param allowed whether the calling app may use this binder right now (see [RiskyBinderGate]). */
+class AppInspectorImpl(private val allowed: java.util.function.BooleanSupplier) : IAppInspector.Stub() {
+
+    override fun onTransact(code: Int, data: android.os.Parcel, reply: android.os.Parcel?, flags: Int): Boolean {
+        rikka.shizuku.server.util.RiskyBinderGate.enforce(code, allowed, "AppInspector")
+        return super.onTransact(code, data, reply, flags)
+    }
 
     companion object {
         private const val TAG = "AppInspector"
@@ -30,22 +38,12 @@ class AppInspectorImpl : IAppInspector.Stub() {
         private fun callingUserId() = UserHandleCompat.getUserId(Binder.getCallingUid())
     }
 
-    private fun execOutput(vararg args: String): String = try {
-        val proc = Runtime.getRuntime().exec(args)
-        try {
-            val out = proc.inputStream.bufferedReader().use { it.readText() }
-            proc.waitFor()
-            out.trim()
-        } finally {
-            proc.destroy()
-        }
-    } catch (_: Exception) { "" }
-
     private fun pipeProcess(vararg args: String): ParcelFileDescriptor? = try {
         val (readSide, writeSide) = ParcelFileDescriptor.createPipe()
         Thread {
             try {
-                val proc = Runtime.getRuntime().exec(args)
+                // Nobody reads stderr; an undrained pipe past ~64KB would hang the child and the reader.
+                val proc = ProcessBuilder(*args).redirectError(ProcessBuilder.Redirect.to(java.io.File("/dev/null"))).start()
                 try {
                     proc.inputStream.use { src ->
                         ParcelFileDescriptor.AutoCloseOutputStream(writeSide).use { dst ->
@@ -65,6 +63,7 @@ class AppInspectorImpl : IAppInspector.Stub() {
 
     override fun backupViaSystemAgent(packageName: String?): ParcelFileDescriptor? {
         if (packageName.isNullOrBlank()) return null
+        if (!InputValidationUtils.isValidPackageName(packageName)) return null
         // 'bu' is /system/bin/bu — the backup unit command used internally by 'adb backup'.
         // On Android ≤ 11, shell uid can call it without BACKUP permission because it was
         // designed for ADB (which already holds elevated trust). Android 12+ tightened this.
@@ -74,6 +73,7 @@ class AppInspectorImpl : IAppInspector.Stub() {
 
     override fun dumpHeap(pid: Int, destPath: String?): Boolean {
         if (pid <= 0 || destPath.isNullOrBlank()) return false
+        if (!InputValidationUtils.isSafePath(destPath)) return false
         // Primary: IActivityManager.dumpHeap — passes a PFD instead of spawning am dumpheap
         try {
             val am = activityManagerService() ?: error("no activity service")
@@ -104,10 +104,7 @@ class AppInspectorImpl : IAppInspector.Stub() {
             Log.w(TAG, "dumpHeap IPC failed for pid=$pid, falling back to exec", e)
         }
         // Fallback: am dumpheap (blocked on Samsung OneUI 8)
-        return try {
-            Runtime.getRuntime().exec(arrayOf("am", "dumpheap", pid.toString(), destPath))
-                .waitFor() == 0
-        } catch (_: Exception) { false }
+        return ShellExecutor.execBool("am", "dumpheap", pid.toString(), destPath)
     }
 
     override fun readLogcat(packageName: String?, maxLines: Int): String {
@@ -115,10 +112,10 @@ class AppInspectorImpl : IAppInspector.Stub() {
         return try {
             if (packageName.isNullOrBlank()) {
                 // No filter: dump last N lines from the global log
-                execOutput("logcat", "-d", "-t", lines.toString())
+                ShellExecutor.exec("logcat", "-d", "-t", lines.toString())
             } else {
                 // Find PIDs for this package via 'ps', then filter logcat by pid
-                val psOutput = execOutput("ps", "-A", "-o", "PID,NAME")
+                val psOutput = ShellExecutor.exec("ps", "-A", "-o", "PID,NAME")
                 val pids = psOutput.lines()
                     .drop(1) // skip "PID NAME" header
                     .filter { it.contains(packageName) }
@@ -126,7 +123,7 @@ class AppInspectorImpl : IAppInspector.Stub() {
 
                 if (pids.isEmpty()) {
                     // No running process — filter by package name substring in log lines
-                    execOutput("logcat", "-d", "-t", lines.toString())
+                    ShellExecutor.exec("logcat", "-d", "-t", lines.toString())
                         .lines()
                         .filter { it.contains(packageName) }
                         .takeLast(lines)
@@ -134,7 +131,7 @@ class AppInspectorImpl : IAppInspector.Stub() {
                 } else {
                     val pidArgs = pids.flatMap { listOf("--pid=$it") }
                     val cmd = (listOf("logcat", "-d", "-t", lines.toString()) + pidArgs).toTypedArray()
-                    execOutput(*cmd)
+                    ShellExecutor.exec(*cmd)
                 }
             }
         } catch (_: Exception) { "" }
@@ -158,6 +155,7 @@ class AppInspectorImpl : IAppInspector.Stub() {
 
     override fun getExportedProviders(packageName: String?): List<String> {
         if (packageName.isNullOrBlank()) return emptyList()
+        if (!InputValidationUtils.isValidPackageName(packageName)) return emptyList()
         // Primary: IPackageManager.getPackageInfo with GET_PROVIDERS — direct Binder IPC
         try {
             val pi = Android17Compat.getPackageInfo(
@@ -180,7 +178,7 @@ class AppInspectorImpl : IAppInspector.Stub() {
             Log.w(TAG, "getExportedProviders IPC failed for $packageName, falling back", e)
         }
         // Fallback: pm dump (may be blocked on Samsung SELinux)
-        val output = execOutput("pm", "dump", packageName)
+        val output = ShellExecutor.exec("pm", "dump", packageName)
         val authorities = mutableListOf<String>()
         var pendingExported = false
         for (line in output.lines()) {
@@ -221,7 +219,7 @@ class AppInspectorImpl : IAppInspector.Stub() {
         val cmd = mutableListOf("content", "call", "--uri", uri)
         if (!method.isNullOrBlank()) { cmd += listOf("--method", method) }
         if (!arg.isNullOrBlank()) { cmd += listOf("--arg", arg) }
-        val output = execOutput(*cmd.toTypedArray())
+        val output = ShellExecutor.exec(*cmd.toTypedArray())
         result.putString("raw", output)
         val inner = output.removePrefix("Bundle[{").removeSuffix("}]")
         for (pair in inner.split(", ")) {
@@ -237,7 +235,7 @@ class AppInspectorImpl : IAppInspector.Stub() {
         if (uri.isNullOrBlank() || !uri.startsWith("content://")) return emptyList()
         val cmd = mutableListOf("content", "query", "--uri", uri)
         if (!projection.isNullOrBlank()) { cmd += listOf("--projection", projection) }
-        val output = execOutput(*cmd.toTypedArray())
+        val output = ShellExecutor.exec(*cmd.toTypedArray())
         // Each row: "Row: N col1=val1, col2=val2, ..."
         return output.lines()
             .filter { it.trimStart().startsWith("Row:") }
@@ -258,7 +256,7 @@ class AppInspectorImpl : IAppInspector.Stub() {
         if (serviceName.isNullOrBlank()) return ""
         // Alphanumeric + underscore + dot only — no shell injection possible
         if (!serviceName.matches(Regex("[a-zA-Z0-9_.\\-]+"))) return ""
-        return execOutput("dumpsys", serviceName)
+        return ShellExecutor.exec("dumpsys", serviceName)
     }
 
     override fun readProcFile(pid: Int, filename: String?): String {
@@ -300,7 +298,7 @@ class AppInspectorImpl : IAppInspector.Stub() {
         }
         // Fallback: ps -A (may be blocked on Samsung SELinux)
         try {
-            val output = execOutput("ps", "-A", "-o", "PID,NAME")
+            val output = ShellExecutor.exec("ps", "-A", "-o", "PID,NAME")
             for (line in output.lines().drop(1)) {
                 val parts = line.trim().split("\\s+".toRegex(), 2)
                 val pid = parts.getOrNull(0)?.toIntOrNull() ?: continue

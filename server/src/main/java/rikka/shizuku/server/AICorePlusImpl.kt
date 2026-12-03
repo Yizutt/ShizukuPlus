@@ -63,14 +63,11 @@ class AICorePlusImpl(
         if (!service.isPlusFeatureEnabled("ai_core_master") || !service.isPlusFeatureEnabled("npu_acceleration")) return null
         if (taskData == null) return null
         
-        try {
-            // android.provider.Settings.System.putInt(service.contentResolver, "processing_speed", 2)
-            val response = Bundle()
-            response.putBoolean("success", true)
-            return response
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to schedule NPU task", e)
-            return null
+        // Not implemented (#633): there is no public NPU-priority API, and this used to report
+        // success while doing nothing. Say so honestly so clients can fall back.
+        return Bundle().apply {
+            putBoolean("success", false)
+            putString("reason", "not_supported")
         }
     }
 
@@ -98,7 +95,7 @@ class AICorePlusImpl(
     override fun getSystemContext(): Bundle? {
         val bundle = Bundle()
         bundle.putString("ai_core_version", "2.0")
-        bundle.putBoolean("npu_available", true)
+        bundle.putBoolean("npu_available", false) // scheduleNPULoad is not supported, so don't advertise it
         bundle.putString("android_version", android.os.Build.VERSION.RELEASE)
         bundle.putInt("sdk_int", android.os.Build.VERSION.SDK_INT)
         return bundle
@@ -110,8 +107,12 @@ class AICorePlusImpl(
     private fun injectInput(cmd: String): Boolean {
         return try {
             synchronized(this) {
-                if (inputShellProcess == null) { // Simple alive check
-                    try { inputShellProcess?.exitValue() } catch (_: IllegalThreadStateException) { /* Alive */ }
+                if (inputShellProcess != null) { // If a process exists, check if it's still alive
+                    try {
+                        inputShellProcess!!.exitValue() // succeeds → process has died
+                        inputShellProcess = null
+                        inputShellWriter = null
+                    } catch (_: IllegalThreadStateException) { /* Still running */ }
                 }
                 if (inputShellProcess == null) {
                     val proc = Runtime.getRuntime().exec("sh")

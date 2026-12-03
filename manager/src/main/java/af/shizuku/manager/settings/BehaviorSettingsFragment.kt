@@ -1,58 +1,66 @@
 package af.shizuku.manager.settings
 
-import android.content.Intent
-import android.content.SharedPreferences
-import android.os.Build
-import android.os.Bundle
-import android.text.InputType
-import androidx.preference.EditTextPreference
-import androidx.preference.Preference
-import androidx.preference.TwoStatePreference
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import af.shizuku.manager.R
 import af.shizuku.manager.ShizukuSettings
 import af.shizuku.manager.ShizukuSettings.Keys.*
 import af.shizuku.manager.app.SnackbarHelper
+import af.shizuku.manager.service.AdbProxyService
 import af.shizuku.manager.service.ShizukuLiveService
-import af.shizuku.manager.utils.EnvironmentUtils
-import af.shizuku.manager.utils.ShizukuStateMachine
+import af.shizuku.manager.service.WatchdogService
 import af.shizuku.manager.utils.DeviceOptimizer
-import android.widget.Toast
+import af.shizuku.manager.utils.EnvironmentUtils
+import af.shizuku.manager.utils.LiveActivityNotificationManager
+import af.shizuku.manager.utils.NetworkTrust
+import af.shizuku.manager.utils.ShizukuStateMachine
+import af.shizuku.manager.utils.TcpNetworkGuard
+import android.content.Intent
+import android.content.SharedPreferences
+import android.os.Build
+import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
+import androidx.preference.Preference
+import androidx.preference.TwoStatePreference
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class BehaviorSettingsFragment : BaseSettingsFragment(), SharedPreferences.OnSharedPreferenceChangeListener {
+class BehaviorSettingsFragment :
+    BaseSettingsFragment(),
+    SharedPreferences.OnSharedPreferenceChangeListener {
+    companion object {
+        private const val TAG = "BehaviorSettingsFragment"
+    }
 
     override fun getTitle(): CharSequence? = getString(R.string.settings_main_nav_startup_behavior_title)
 
     private lateinit var startOnBootPreference: TwoStatePreference
     private lateinit var watchdogPreference: TwoStatePreference
     private lateinit var deviceHardeningPreference: TwoStatePreference
-    private lateinit var tcpModePreference: TwoStatePreference
-    private lateinit var tcpPortPreference: EditTextPreference
+    private lateinit var wirelessAdbPreference: WirelessAdbPreference
     private lateinit var networkCategory: CollapsiblePreferenceCategory
     private lateinit var startupCategory: CollapsiblePreferenceCategory
-    // True when tcp_mode is logically available on this device (TLS-capable or TV).
-    // Used to gate syncTcpPortVisibility() so root-mode hides are not undone.
+
+    // True when TCP mode is logically available on this device (TLS-capable or TV).
+    // The Wireless ADB card is hidden otherwise, and always in root mode.
     private var tcpModeAvailable = false
 
-    private val stateListener: (ShizukuStateMachine.State) -> Unit = {
-        if (ShizukuStateMachine.isRunning()) {
-            tcpModePreference.icon = maybeGetRestartIcon(KEY_TCP_MODE)
-            tcpPortPreference.icon = maybeGetRestartIcon(KEY_TCP_PORT)
-        }
+    private val watchdogRunningListener: (Boolean) -> Unit = {
+        syncWatchdogPreference()
     }
 
-    override fun onCreateSettingsPreferences(savedInstanceState: Bundle?, rootKey: String?) {
+    override fun onCreateSettingsPreferences(
+        savedInstanceState: Bundle?,
+        rootKey: String?,
+    ) {
         setPreferencesFromResource(R.xml.settings_behavior, rootKey)
         val context = requireContext()
 
         startOnBootPreference = requireNotNull(findPreference(KEY_START_ON_BOOT))
         watchdogPreference = requireNotNull(findPreference(KEY_WATCHDOG))
         deviceHardeningPreference = requireNotNull(findPreference(KEY_DEVICE_HARDENING_ENABLED))
-        tcpModePreference = requireNotNull(findPreference(KEY_TCP_MODE))
-        tcpPortPreference = requireNotNull(findPreference(KEY_TCP_PORT))
-        networkCategory = requireNotNull(findPreference("category_network"))
+        wirelessAdbPreference = requireNotNull(findPreference("wireless_adb_card"))
+        // Wireless & ADB group (key kept from the old "ADB connection" category).
+        networkCategory = requireNotNull(findPreference("category_adb_connection"))
         startupCategory = requireNotNull(findPreference("category_startup"))
 
         startOnBootPreference.apply {
@@ -72,38 +80,43 @@ class BehaviorSettingsFragment : BaseSettingsFragment(), SharedPreferences.OnSha
                         }
                     }
                     // https://r.android.com/2128832
-                        if (newValue &&
-                            !EnvironmentUtils.isTelevision() &&
-                            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
-                        ) {
-                            showDialog(
-                                MaterialAlertDialogBuilder(context)
-                                    .setTitle(android.R.string.dialog_alert_title)
-                                    .setMessage(R.string.settings_start_on_boot_bug)
-                                    .setPositiveButton(android.R.string.ok) { _, _ -> doToggle() }
-                                    .setNegativeButton(android.R.string.cancel) { _, _ -> isChecked = !newValue }
-                            )
-                        } else {
-                            doToggle()
-                        }
+                    if (newValue &&
+                        !EnvironmentUtils.isTelevision() &&
+                        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                    ) {
+                        showDialog(
+                            MaterialAlertDialogBuilder(context)
+                                .setTitle(android.R.string.dialog_alert_title)
+                                .setMessage(R.string.settings_start_on_boot_bug)
+                                .setPositiveButton(android.R.string.ok) { _, _ -> doToggle() }
+                                .setNegativeButton(android.R.string.cancel) { _, _ -> isChecked = !newValue },
+                        )
+                    } else {
+                        doToggle()
                     }
-                    false
                 }
+                false
+            }
         }
 
         watchdogPreference.apply {
-            isChecked = ShizukuSettings.isWatchdogRunning()
+            syncWatchdogPreference()
             setOnPreferenceChangeListener { _, newValue ->
                 if (newValue is Boolean) {
                     maybeToggleBatterySensitiveSetting(newValue) { result ->
                         if (result) {
                             ShizukuSettings.setWatchdog(context, newValue)
-                            isChecked = newValue
+                            syncWatchdogPreference()
                         }
                     }
                 }
                 false
             }
+        }
+
+        findPreference<Preference>("startup_scripts")?.setOnPreferenceClickListener {
+            startActivity(Intent(context, af.shizuku.manager.scripting.ScriptingActivity::class.java))
+            true
         }
 
         deviceHardeningPreference.apply {
@@ -116,7 +129,7 @@ class BehaviorSettingsFragment : BaseSettingsFragment(), SharedPreferences.OnSha
                         lifecycleScope.launch {
                             val success = DeviceOptimizer.applyFixes(context)
                             if (success) {
-                                Toast.makeText(context, R.string.device_hardening_applied, Toast.LENGTH_SHORT).show()
+                                notifyUser(R.string.device_hardening_applied)
                             }
                         }
                     }
@@ -125,68 +138,7 @@ class BehaviorSettingsFragment : BaseSettingsFragment(), SharedPreferences.OnSha
             }
         }
 
-        tcpModePreference.apply {
-            if (EnvironmentUtils.isTlsSupported()) {
-                tcpModeAvailable = true
-                summary = context.getString(R.string.settings_tcp_mode_summary)
-                icon = maybeGetRestartIcon(KEY_TCP_MODE)
-                setOnPreferenceChangeListener { _, newValue ->
-                    if (newValue is Boolean) {
-                        val applyChange: () -> Unit = {
-                            ShizukuSettings.setTcpMode(newValue)
-                            isChecked = newValue
-                            isEnabled = true
-                            summary = context.getString(R.string.settings_tcp_mode_summary)
-                            icon = maybeGetRestartIcon(KEY_TCP_MODE)
-                            syncTcpPortVisibility()
-                        }
-                        if (!newValue && !ShizukuStateMachine.isRunning() && needsRestart(KEY_TCP_MODE, newValue)) {
-                            promptStopTcp(tcpModePreference) { applyChange() }
-                        } else {
-                            maybePromptRestart(KEY_TCP_MODE, newValue) { applyChange() }
-                        }
-                    }
-                    false
-                }
-            } else if (EnvironmentUtils.isTelevision()) {
-                tcpModeAvailable = true
-                isEnabled = false
-                isChecked = true
-            } else {
-                // Non-TLS device: hide tcp_mode and tcp_port through the category so
-                // expand/collapse cycles don't accidentally restore them.
-                networkCategory.setChildAvailable(KEY_TCP_MODE, false)
-                networkCategory.setChildAvailable(KEY_TCP_PORT, false)
-            }
-        }
-
-        tcpPortPreference.apply {
-            syncTcpPortVisibility()
-            icon = maybeGetRestartIcon(KEY_TCP_PORT)
-            setOnBindEditTextListener { editText ->
-                editText.hint = context.getString(R.string.settings_tcp_port_hint)
-                editText.inputType = InputType.TYPE_CLASS_NUMBER
-                editText.setSelection(editText.text.length)
-            }
-            summaryProvider = Preference.SummaryProvider<EditTextPreference> { pref ->
-                val text = pref.text
-                if (text.isNullOrEmpty()) context.getString(R.string.settings_tcp_port_default) else text
-            }
-            setOnPreferenceChangeListener { _, newValue ->
-                val port = (newValue as? String)?.toIntOrNull()
-                if (port == null || port in 1..65535) {
-                    val applyChange: () -> Unit = {
-                        ShizukuSettings.setTcpPort(port)
-                        text = port?.toString()
-                        icon = maybeGetRestartIcon(KEY_TCP_PORT)
-                    }
-                    maybePromptRestart(KEY_TCP_PORT, port ?: 5555) { applyChange() }
-                } else {
-                    SnackbarHelper.show(context, requireView(), context.getString(R.string.snackbar_invalid_port))
-                }
-                false
-            }
-        }
+        setupWirelessAdbCard()
 
         findPreference<TwoStatePreference>(KEY_AUTO_DISABLE_USB_DEBUGGING)?.apply {
             setOnPreferenceChangeListener { _, newValue ->
@@ -201,26 +153,180 @@ class BehaviorSettingsFragment : BaseSettingsFragment(), SharedPreferences.OnSha
             }
         }
 
+        findPreference<androidx.preference.ListPreference>("assistant_level")?.apply {
+            val prefs = ShizukuSettings.getPreferences()
+            refreshAssistantLevel()
+            setOnPreferenceChangeListener { _, newValue ->
+                val level =
+                    af.shizuku.manager.utils.AssistantLevel
+                        .of(newValue as? String)
+                level.apply(prefs)
+                // The switches below read their own keys; refresh them to match the preset.
+                findPreference<androidx.preference.ListPreference>("helper_notifications")?.value = ShizukuSettings.getHelperNotificationLevel()
+                findPreference<androidx.preference.TwoStatePreference>("problems_on_home")?.isChecked = ShizukuSettings.isProblemsOnHomeEnabled()
+                val app = requireContext().applicationContext
+                view?.post {
+                    af.shizuku.manager.utils.ShizukuIssues
+                        .render(app)
+                }
+                true
+            }
+        }
+
+        findPreference<androidx.preference.ListPreference>("helper_notifications")?.apply {
+            value = ShizukuSettings.getHelperNotificationLevel()
+            summaryProvider =
+                androidx.preference.ListPreference.SimpleSummaryProvider
+                    .getInstance()
+            setOnPreferenceChangeListener { _, _ ->
+                // Applied after the new value is stored.
+                val app = requireContext().applicationContext
+                view?.post {
+                    af.shizuku.manager.utils.ShizukuIssues
+                        .render(app)
+                }
+                true
+            }
+        }
+
         findPreference<TwoStatePreference>(KEY_LIVE_ACTIVITY_ENABLED)?.setOnPreferenceChangeListener { _, newValue ->
-            val enable = newValue as Boolean
+            val enable = newValue as? Boolean ?: return@setOnPreferenceChangeListener false
             val ctx = requireContext()
-            val svcIntent = Intent(ctx, ShizukuLiveService::class.java)
-            if (enable) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ctx.startForegroundService(svcIntent)
-                else ctx.startService(svcIntent)
-            } else {
+            if (!enable) {
+                val svcIntent = Intent(ctx, ShizukuLiveService::class.java)
                 ctx.stopService(svcIntent)
+                LiveActivityNotificationManager.dismiss(ctx)
             }
             true
         }
 
+        findPreference<TwoStatePreference>("adb_proxy_enabled")?.setOnPreferenceChangeListener { _, newValue ->
+            if (newValue is Boolean) {
+                val intent = Intent(context, AdbProxyService::class.java)
+                if (newValue) context.startService(intent) else context.stopService(intent)
+            }
+            true
+        }
+
+        findPreference<androidx.preference.ListPreference>("adb_auth_timeout")?.apply {
+            summaryProvider =
+                androidx.preference.ListPreference.SimpleSummaryProvider
+                    .getInstance()
+            setOnPreferenceChangeListener { pref, newValue ->
+                if (newValue == "never") {
+                    MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.adb_auth_timeout_never_warning_title)
+                        .setMessage(R.string.adb_auth_timeout_never_warning)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.adb_auth_timeout_never_confirm) { _, _ ->
+                            (pref as androidx.preference.ListPreference).value = "never"
+                            ShizukuSettings.syncAllPlusFeaturesToServer()
+                        }.show()
+                    false
+                } else {
+                    // Persist first (return true), then push to the server.
+                    view?.post { ShizukuSettings.syncAllPlusFeaturesToServer() }
+                    true
+                }
+            }
+        }
+
+        findPreference<TwoStatePreference>("on_device_adb_tcp")?.setOnPreferenceChangeListener { _, newValue ->
+            if (newValue is Boolean) {
+                lifecycleScope.launch(Dispatchers.IO) {
+                    if (newValue) {
+                        AdbProxyService.enableAdbTcp()
+                    } else {
+                        AdbProxyService.disableAdbTcp()
+                    }
+                }
+            }
+            true
+        }
+
+        // A Plus row: it syncs the firewall to the server itself.
+        findPreference<TwoStatePreference>("binder_firewall_enabled")?.setOnPreferenceChangeListener { _, newValue ->
+            syncTrustedNetworksAvailability((newValue as? Boolean) == true)
+            true
+        }
+        syncTrustedNetworksAvailability(findPreference<TwoStatePreference>("binder_firewall_enabled")?.isChecked == true)
+
+        networkCategory.setChildAvailable(KEY_LEGACY_PAIRING, !EnvironmentUtils.isTelevision())
+
         syncModeVisibility()
+
+        // App safety check: attached last so nothing later replaces their change listeners (the
+        // API key veto).
+        VerifiedInstallPrefs.attach(this)
+        bindToggleGroup(
+            groupKey = "verify_apk_group",
+            categoryKey = "category_verified_install",
+            rowKeys = listOf("verify_apk_local", "verify_apk_virustotal", "verify_apk_pithus"),
+            labels =
+                listOf(
+                    getString(R.string.settings_verify_group_local),
+                    getString(R.string.settings_verify_group_virustotal),
+                    getString(R.string.settings_verify_group_pithus),
+                ),
+        )
+    }
+
+    /**
+     * Wires the Wireless ADB card's restart-sensitive changes (TCP mode, port) through the same
+     * restart / close-port prompts the individual rows used. Everything else the card writes
+     * straight to prefs; TcpNetworkGuard picks those up via onSharedPreferenceChanged.
+     */
+    private fun setupWirelessAdbCard() {
+        val context = requireContext()
+        wirelessAdbPreference.apply {
+            when {
+                EnvironmentUtils.isTlsSupported() -> tcpModeAvailable = true
+                EnvironmentUtils.isTelevision() -> {
+                    tcpModeAvailable = true
+                    tcpModeLocked = true
+                }
+                else -> tcpModeAvailable = false
+            }
+            onTcpModeChangeRequest = { enable, apply ->
+                if (!enable && !ShizukuStateMachine.isRunning() && needsRestart(KEY_TCP_MODE, enable)) {
+                    promptStopTcp(
+                        onClosing = { setClosingPort(true) },
+                        onFinished = { setClosingPort(false) },
+                        applyChange = apply,
+                    )
+                } else {
+                    maybePromptRestart(KEY_TCP_MODE, enable) {
+                        apply()
+                        if (enable) {
+                            af.shizuku.manager.utils.AdaptiveRecommendationManager.maybeRecommendTcpNetworkGuard(context) {
+                                reload()
+                            }
+                        }
+                    }
+                }
+            }
+            onPortChangeRequest = { port, randomized, apply ->
+                maybePromptRestart(KEY_TCP_PORT, port ?: 5555, onCancel = { reload() }) {
+                    apply()
+                    if (randomized && port != null) {
+                        SnackbarHelper.show(
+                            context,
+                            requireView(),
+                            context.getString(R.string.snackbar_tcp_port_randomized, port),
+                        )
+                    }
+                }
+            }
+            onInvalidPort = {
+                SnackbarHelper.show(context, requireView(), context.getString(R.string.snackbar_invalid_port))
+            }
+        }
     }
 
     /**
      * Show/hide preferences that are only relevant to the current connection mode (#433).
      *
-     * ADB-only: tcp_mode, tcp_port, auto_reconnect_mdns -- meaningless in root mode since root
+     * ADB-only: the Wireless ADB card and auto_reconnect_mdns (both under Wireless ADB) -- meaningless in root mode since root
      *   starts the server directly without a TCP/wireless ADB connection.
      *
      * When in root mode the "Network" and "Startup & Recovery" category headers gain an
@@ -228,48 +334,99 @@ class BehaviorSettingsFragment : BaseSettingsFragment(), SharedPreferences.OnSha
      * Mode is refreshed on every onResume() so it updates if the user switches modes.
      */
     private fun syncModeVisibility() {
-        val isRootMode = EnvironmentUtils.isRooted() ||
-            ShizukuSettings.getLastLaunchMode() == ShizukuSettings.LaunchMethod.ROOT
+        val isRootMode =
+            EnvironmentUtils.isRootAvailableNow() ||
+                ShizukuSettings.getLastLaunchMode() == ShizukuSettings.LaunchMethod.ROOT
         val isAdbMode = !isRootMode
 
         // Route through setChildAvailable so the category's expand/collapse cycle
         // does not restore preferences that should stay hidden in root mode.
-        if (isRootMode) {
-            networkCategory.setChildAvailable(KEY_TCP_MODE, false)
-            networkCategory.setChildAvailable(KEY_TCP_PORT, false)
-        } else if (tcpModeAvailable) {
-            networkCategory.setChildAvailable(KEY_TCP_MODE, true)
-            syncTcpPortVisibility()
-        }
-        startupCategory.setChildAvailable(KEY_AUTO_RECONNECT_MDNS, isAdbMode)
+        findPreference<Preference>("wireless_adb_card")?.setAvailable(tcpModeAvailable && !isRootMode)
+        val mdnsSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+        findPreference<Preference>(KEY_AUTO_RECONNECT_MDNS)?.setAvailable(isAdbMode && mdnsSupported)
 
         // Category summaries as mode indicators
-        networkCategory.summary = if (isRootMode) getString(R.string.settings_mode_indicator_root) else null
-        startupCategory.summary = if (isRootMode) getString(R.string.settings_mode_indicator_root) else null
+        networkCategory.setCustomSummary(if (isRootMode) getString(R.string.settings_mode_indicator_root) else null)
+        startupCategory.setCustomSummary(if (isRootMode) getString(R.string.settings_mode_indicator_root) else null)
     }
 
-    private fun syncTcpPortVisibility() {
-        val isRootMode = EnvironmentUtils.isRooted() ||
-            ShizukuSettings.getLastLaunchMode() == ShizukuSettings.LaunchMethod.ROOT
-        if (tcpModeAvailable && !isRootMode) {
-            networkCategory.setChildAvailable(KEY_TCP_PORT, tcpModePreference.isChecked)
-        }
+    private val assistantKeys =
+        setOf(
+            ShizukuSettings.Keys.KEY_HELPER_NOTIFICATIONS,
+            ShizukuSettings.Keys.KEY_PROBLEMS_ON_HOME,
+            ShizukuSettings.Keys.KEY_ADAPTIVE_RECOMMENDATIONS_ENABLED,
+            ShizukuSettings.Keys.KEY_DOCTOR_ADAPTIVE_AUTO_HEAL,
+            "diagnostics_enabled",
+        )
+
+    /** Shows the preset the switches add up to, or "Custom" (display only) once they've been set one by one. */
+    private fun refreshAssistantLevel() {
+        val pref = findPreference<androidx.preference.ListPreference>("assistant_level") ?: return
+        val level =
+            af.shizuku.manager.utils.AssistantLevel
+                .current(ShizukuSettings.getPreferences())
+        val isCustom = level == af.shizuku.manager.utils.AssistantLevel.CUSTOM
+        pref.value = if (isCustom) null else level.value
+        pref.summary = if (isCustom) getString(R.string.settings_assistant_level_custom) else pref.entry
     }
 
     override fun onResume() {
         super.onResume()
+        refreshAssistantLevel()
         preferenceScreen.sharedPreferences?.registerOnSharedPreferenceChangeListener(this)
-        ShizukuStateMachine.addListener(stateListener)
+        WatchdogService.addRunningListener(watchdogRunningListener)
         syncModeVisibility()
+        syncWatchdogPreference()
+        af.shizuku.manager.utils.AdaptiveRecommendationManager
+            .maybeRecommendBatterySaver(requireContext())
+        // Pick up changes made outside the card (e.g. TcpNetworkGuard, quick settings tile).
+        wirelessAdbPreference.reload()
+        VerifiedInstallPrefs.refresh(this)
     }
 
     override fun onPause() {
-        ShizukuStateMachine.removeListener(stateListener)
+        WatchdogService.removeRunningListener(watchdogRunningListener)
         preferenceScreen.sharedPreferences?.unregisterOnSharedPreferenceChangeListener(this)
         super.onPause()
     }
 
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
-        if (key == KEY_WATCHDOG) watchdogPreference.isChecked = ShizukuSettings.isWatchdogRunning()
+    override fun onSharedPreferenceChanged(
+        sharedPreferences: SharedPreferences,
+        key: String?,
+    ) {
+        if (key in assistantKeys) refreshAssistantLevel()
+        if (key == KEY_WATCHDOG) syncWatchdogPreference()
+        if (key in VerifiedInstallPrefs.WATCHED_KEYS) VerifiedInstallPrefs.refresh(this)
+        if (key == NetworkTrust.KEY_MODE || key == NetworkTrust.KEY_AUTO_CLOSE || key == NetworkTrust.KEY_TRUSTED_SSIDS) {
+            context?.let {
+                TcpNetworkGuard.sync(it)
+                TcpNetworkGuard.enforce(it)
+            }
+        }
     }
+
+    /**
+     * Trusted networks only tune the App connection firewall - hide them while it's off. A saved
+     * list keeps the row: joining a trusted Wi-Fi turns the firewall off, and the list must stay
+     * editable then.
+     */
+    private fun syncTrustedNetworksAvailability(firewallOn: Boolean) {
+        findPreference<Preference>("automation_trusted_networks")
+            ?.setAvailable(firewallOn || ShizukuSettings.getTrustedNetworks().isNotBlank())
+    }
+
+    private fun syncWatchdogPreference() {
+        val isOn = watchdogShownOn()
+        watchdogPreference.isChecked = isOn
+        if (isOn && !WatchdogService.isRunning()) {
+            watchdogPreference.setSummary(R.string.settings_watchdog_not_running)
+        } else {
+            watchdogPreference.setSummary(R.string.settings_watchdog_summary)
+        }
+    }
+
+    // A new install's Watchdog is on by default from its first server start; until then the
+    // switch shows that default, and turning it off stores the choice.
+    private fun watchdogShownOn(): Boolean =
+        ShizukuSettings.getWatchdog() || ShizukuSettings.isWatchdogDefaultPending()
 }

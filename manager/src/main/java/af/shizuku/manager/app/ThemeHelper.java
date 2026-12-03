@@ -7,7 +7,6 @@ import android.util.TypedValue;
 import android.view.View;
 import androidx.annotation.StyleRes;
 import androidx.core.graphics.ColorUtils;
-import com.google.android.material.snackbar.Snackbar;
 import af.shizuku.manager.R;
 import af.shizuku.manager.ShizukuSettings;
 import af.shizuku.manager.utils.EnvironmentUtils;
@@ -17,6 +16,7 @@ public class ThemeHelper {
 
     private static final String THEME_DEFAULT = "DEFAULT";
     private static final String THEME_BLACK = "BLACK";
+    private static final String THEME_BLACK_PLUS = "BLACK_PLUS";
 
     public static boolean isBlackNightTheme(Context context) {
         return ShizukuSettings.getPreferences().getBoolean(ShizukuSettings.Keys.KEY_BLACK_NIGHT_THEME, EnvironmentUtils.isWatch());
@@ -28,9 +28,10 @@ public class ThemeHelper {
     }
 
     public static String getTheme(Context context) {
-        if (isBlackNightTheme(context)
-                && ResourceUtils.isNightMode(context.getResources().getConfiguration()))
-            return THEME_BLACK;
+        if ((isBlackNightTheme(context) || ShizukuSettings.isAmoledPlusEnabled())
+                && ResourceUtils.isNightMode(context.getResources().getConfiguration())) {
+            return ShizukuSettings.isAmoledPlusEnabled() ? THEME_BLACK_PLUS : THEME_BLACK;
+        }
 
         return ShizukuSettings.getPreferences().getString(ShizukuSettings.Keys.KEY_LIGHT_THEME, THEME_DEFAULT);
     }
@@ -38,6 +39,8 @@ public class ThemeHelper {
     @StyleRes
     public static int getThemeStyleRes(Context context) {
         switch (getTheme(context)) {
+            case THEME_BLACK_PLUS:
+                return R.style.ThemeOverlay_Black_Plus;
             case THEME_BLACK:
                 return R.style.ThemeOverlay_Black;
             case THEME_DEFAULT:
@@ -46,13 +49,7 @@ public class ThemeHelper {
         }
     }
 
-    public static void applySnackbarTheme(Context context, Snackbar snackbar) {
-        snackbar.setBackgroundTint(resolveColor(context, R.attr.colorPrimaryContainer))
-            .setTextColor(resolveColor(context, R.attr.colorOnSurface))
-            .setActionTextColor(resolveColor(context, R.attr.colorPrimary));
-    }
-
-    private static int resolveColor(Context context, int color) {
+    public static int resolveColor(Context context, int color) {
         TypedValue typedValue = new TypedValue();
         context.getTheme().resolveAttribute(color, typedValue, true);
         return typedValue.data;

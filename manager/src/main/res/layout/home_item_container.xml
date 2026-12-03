@@ -4,14 +4,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:checkable="true"
     android:clickable="true"
     android:focusable="true"
     android:descendantFocusability="afterDescendants"
     app:cardBackgroundColor="?colorSurfaceContainerHigh"
     app:cardElevation="0dp"
     app:strokeWidth="0dp"
-    app:shapeAppearanceOverlay="?attr/shapeAppearanceCornerExtraLarge">
+    app:shapeAppearanceOverlay="@style/ShapeAppearance.HomeCard.ExtraLarge">
 
     <!-- Content frame: inner ViewHolder layouts inflate here -->
     <FrameLayout
@@ -43,6 +42,7 @@
             android:padding="12dp"
             android:src="@drawable/ic_drag_handle"
             android:contentDescription="@string/accessibility_icon_drag_handle"
+            android:tooltipText="@string/accessibility_icon_drag_handle"
             android:alpha="0.85"
             android:visibility="gone" />
 
@@ -60,6 +60,7 @@
             android:src="@drawable/ic_visibility_24"
             app:tint="?attr/colorOnSurfaceVariant"
             android:contentDescription="@string/accessibility_icon_toggle_visibility"
+            android:tooltipText="@string/accessibility_icon_toggle_visibility"
             android:elevation="4dp"
             android:visibility="gone" />
 

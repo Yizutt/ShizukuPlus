@@ -1,176 +1,279 @@
 package af.shizuku.manager.settings
 
+import af.shizuku.manager.BuildConfig
+import af.shizuku.manager.R
+import af.shizuku.manager.ShizukuSettings
+import af.shizuku.manager.database.AppContextManager
+import af.shizuku.manager.home.ChangelogDialogFragment
+import af.shizuku.manager.update.UpdateChecker
+import af.shizuku.manager.update.UpdateDialogHelper
+import af.shizuku.manager.update.UpdateManager
+import af.shizuku.manager.utils.CustomTabsHelper
+import af.shizuku.manager.utils.HapticUtils
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.ListPreference
 import androidx.preference.Preference
-import androidx.preference.TwoStatePreference
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
-import af.shizuku.manager.BuildConfig
-import af.shizuku.manager.R
-import af.shizuku.manager.ShizukuSettings
-import af.shizuku.manager.utils.CustomTabsHelper
-import af.shizuku.manager.update.UpdateChecker
-import af.shizuku.manager.update.UpdateManager
 import org.koin.android.ext.android.inject
 import timber.log.Timber
 
 class AboutSettingsFragment : BaseSettingsFragment() {
-
-    private var versionClickCount = 0
-    private val updateManager: UpdateManager by inject()
-
     companion object {
         private const val TAG = "AboutSettingsFragment"
-        private const val KEY_AUTO_UPDATE = "auto_update_enabled"
-        private const val KEY_AUTO_INSTALL = "auto_install_enabled"
-        private const val KEY_UPDATE_CHANNEL = "update_channel"
         private const val KEY_CHECK_FOR_UPDATE = "check_for_update"
-        private const val KEY_LAST_CHECK = "last_check_time"
+        private const val KEY_UPDATE_CHANNEL = "update_channel"
         private const val RELEASES_URL = "https://github.com/thejaustin/ShizukuPlus/releases"
+    }
+
+    private val updateManager: UpdateManager by inject()
+    private var versionClickCount = 0
+    private var isCheckingForUpdate = false
+    private var checkingDatabase = false
+
+    private fun updateDatabaseSummary(pref: Preference) {
+        val last = ShizukuSettings.getLastDbUpdate()
+        val count = AppContextManager.appCount()
+        pref.summary =
+            if (last > 0) {
+                val checked =
+                    android.text.format.DateUtils
+                        .getRelativeTimeSpanString(last, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS)
+                getString(R.string.settings_update_app_database_status, count, checked)
+            } else {
+                getString(R.string.settings_update_app_database_status_never, count)
+            }
     }
 
     override fun getTitle(): CharSequence? = getString(R.string.settings_about)
 
-    override fun onCreateSettingsPreferences(savedInstanceState: Bundle?, rootKey: String?) {
+    override fun onCreateSettingsPreferences(
+        savedInstanceState: Bundle?,
+        rootKey: String?,
+    ) {
         setPreferencesFromResource(R.xml.settings_about, rootKey)
         val context = requireContext()
 
-        // Show the developer options entry only when already unlocked.
-        findPreference<Preference>("nav_developer_options")?.isVisible = ShizukuSettings.isVectorEnabled()
+        val navDevOptions = findPreference<Preference>("nav_developer_options")
+        navDevOptions?.setAvailable(ShizukuSettings.isDevOptionsUnlocked())
 
-        // 1. Setup Version with developer mode Easter Egg
         findPreference<Preference>("version")?.apply {
-            summary = BuildConfig.VERSION_NAME
+            setCustomSummary(BuildConfig.VERSION_NAME)
             setOnPreferenceClickListener {
-                if (ShizukuSettings.isVectorEnabled()) {
-                    Toast.makeText(context, R.string.settings_developer_options_revealed, Toast.LENGTH_SHORT).show()
+                if (ShizukuSettings.isDevOptionsUnlocked()) {
+                    notifyUser(R.string.settings_developer_options_revealed)
                     return@setOnPreferenceClickListener true
                 }
 
                 versionClickCount++
                 if (versionClickCount >= 7) {
-                    ShizukuSettings.setVectorEnabled(true)
+                    ShizukuSettings.setDevOptionsUnlocked(true)
                     SettingsSearchEngine.reset()
-                    findPreference<Preference>("nav_developer_options")?.isVisible = true
-                    Toast.makeText(context, R.string.settings_developer_options_revealed, Toast.LENGTH_SHORT).show()
+                    navDevOptions?.setAvailable(true)
+                    notifyUser(R.string.settings_developer_options_revealed)
                     versionClickCount = 0
                 } else if (versionClickCount > 2) {
-                    Toast.makeText(context, context.getString(R.string.settings_developer_options_click_more, 7 - versionClickCount), Toast.LENGTH_SHORT).show()
+                    Toast
+                        .makeText(
+                            context,
+                            context.getString(R.string.settings_developer_options_click_more, 7 - versionClickCount),
+                            Toast.LENGTH_SHORT,
+                        ).show()
                 }
                 true
             }
         }
 
-        // 2. Setup standard links
+        setupUpdateCardPreference()
+
+        findPreference<Preference>("changelog")?.setOnPreferenceClickListener {
+            val activity = activity as? androidx.fragment.app.FragmentActivity ?: return@setOnPreferenceClickListener true
+            activity.lifecycleScope.launch {
+                val currentTag = BuildConfig.VERSION_NAME.removePrefix("Shizuku+ ").trim()
+                val currentCode =
+                    try {
+                        activity.packageManager.getPackageInfo(activity.packageName, 0).versionCode
+                    } catch (_: Exception) {
+                        0
+                    }
+                val lastSeenCode =
+                    af.shizuku.manager.ShizukuSettings
+                        .getLastSeenChangelogVersion()
+                val since = if (lastSeenCode > 0 && lastSeenCode < currentCode) lastSeenCode else 0
+                val releases =
+                    try {
+                        UpdateChecker.fetchReleasesSince(sinceVersionCode = since, maxReleases = 25)
+                    } catch (e: Exception) {
+                        Timber.w(e, "Failed to fetch releases for in-app changelog")
+                        emptyList()
+                    }
+                if (isAdded && !isDetached) {
+                    ChangelogDialogFragment
+                        .newInstance(releases, currentTag)
+                        .show(activity.supportFragmentManager, ChangelogDialogFragment.TAG)
+                }
+            }
+            true
+        }
+
+        findPreference<Preference>("feature_tour")?.setOnPreferenceClickListener {
+            val intent =
+                Intent(requireContext(), af.shizuku.manager.onboarding.OnboardingActivity::class.java).apply {
+                    putExtra(af.shizuku.manager.onboarding.OnboardingActivity.EXTRA_NEW_FEATURES_ONLY, true)
+                }
+            startActivity(intent)
+            true
+        }
+
         findPreference<Preference>("source_code")?.setOnPreferenceClickListener {
             CustomTabsHelper.launchUrlOrCopy(context, "https://github.com/thejaustin/ShizukuPlus")
             true
         }
 
-        findPreference<Preference>("open_source_licenses")?.setOnPreferenceClickListener {
-            CustomTabsHelper.launchUrlOrCopy(requireContext(), "https://github.com/thejaustin/ShizukuPlus/blob/main/OPEN_SOURCE_LICENSES.md")
+        findPreference<Preference>(ShizukuSettings.Keys.KEY_HELP)?.setOnPreferenceClickListener {
+            CustomTabsHelper.launchUrlOrCopy(context, context.getString(R.string.help_url))
             true
         }
 
-        // 3. Setup Auto Updates
-        setupAutoUpdatePreference()
-        setupAutoInstallPreference()
-        setupChannelPreference()
-        setupCheckForUpdatePreference()
+        findPreference<Preference>(ShizukuSettings.Keys.KEY_REPORT_BUG)?.setOnPreferenceClickListener {
+            BugReportDialog().show(parentFragmentManager, "BugReportDialog")
+            true
+        }
+
+        findPreference<Preference>("open_source_licenses")?.setOnPreferenceClickListener {
+            CustomTabsHelper.launchUrlOrCopy(
+                requireContext(),
+                "https://github.com/thejaustin/ShizukuPlus/blob/main/OPEN_SOURCE_LICENSES.md",
+            )
+            true
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
         updateLastCheckSummary()
     }
 
-    private fun setupAutoUpdatePreference() {
-        val pref = findPreference<TwoStatePreference>(KEY_AUTO_UPDATE) ?: return
-        pref.isChecked = ShizukuSettings.isAutoUpdateEnabled()
-        pref.setOnPreferenceChangeListener { _, newValue ->
-            val enabled = newValue as Boolean
-            ShizukuSettings.setAutoUpdateEnabled(enabled)
-            pref.isChecked = enabled
-            if (!enabled) {
-                findPreference<TwoStatePreference>(KEY_AUTO_INSTALL)?.isChecked = false
-                ShizukuSettings.setAutoInstallEnabled(false)
-            }
-            false
-        }
-    }
+    private fun setupUpdateCardPreference() {
+        updateLastCheckSummary()
 
-    private fun setupAutoInstallPreference() {
-        val pref = findPreference<TwoStatePreference>(KEY_AUTO_INSTALL) ?: return
-        pref.isChecked = ShizukuSettings.isAutoInstallEnabled()
-        pref.setOnPreferenceChangeListener { _, newValue ->
-            val enabled = newValue as Boolean
-            if (enabled && !updateManager.canRequestPackageInstalls()) {
-                showPermissionRequiredDialog()
-                return@setOnPreferenceChangeListener false
-            }
-            ShizukuSettings.setAutoInstallEnabled(enabled)
-            pref.isChecked = enabled
-            false
+        findPreference<Preference>(KEY_CHECK_FOR_UPDATE)?.setOnPreferenceClickListener {
+            if (!isCheckingForUpdate) checkForUpdate()
+            true
         }
-    }
 
-    private fun setupChannelPreference() {
-        val pref = findPreference<ListPreference>(KEY_UPDATE_CHANNEL) ?: return
-        pref.value = ShizukuSettings.getUpdateChannel()
-        pref.setOnPreferenceChangeListener { _, newValue ->
-            val channel = newValue as String
-            if (channel == "dev") {
+        findPreference<ConnectedButtonGroupPreference>(KEY_UPDATE_CHANNEL)?.let { channelPref ->
+            channelPref.setOnPreferenceChangeListener { _, newValue ->
+                if (newValue != "dev") return@setOnPreferenceChangeListener true
+                // Dev builds can be unstable: only switch once the user confirms.
                 MaterialAlertDialogBuilder(requireContext())
                     .setTitle(R.string.update_channel_dev_warning_title)
                     .setMessage(R.string.update_channel_dev_warning_message)
                     .setPositiveButton(R.string.update_channel_dev) { _, _ ->
-                        ShizukuSettings.setUpdateChannel("dev")
-                        pref.value = "dev"
-                    }
-                    .setNegativeButton(android.R.string.cancel, null)
+                        channelPref.value = "dev"
+                    }.setNegativeButton(android.R.string.cancel, null)
                     .show()
                 false
-            } else {
-                ShizukuSettings.setUpdateChannel("stable")
+            }
+        }
+
+        // Off / Check / Install stands in for the auto-check and auto-install switches; those keys
+        // stay the source of truth for the update checker and the background worker.
+        val intervalPref = findPreference<Preference>(ShizukuSettings.Keys.KEY_UPDATE_CHECK_INTERVAL)
+        findPreference<ConnectedButtonGroupPreference>("update_mode")?.apply {
+            value =
+                when {
+                    !ShizukuSettings.isAutoUpdateEnabled() -> "off"
+                    ShizukuSettings.isAutoInstallEnabled() -> "install"
+                    else -> "check"
+                }
+            intervalPref?.isEnabled = value != "off"
+            setOnPreferenceChangeListener { _, newValue ->
+                val mode = newValue as String
+                if (mode == "install" && !updateManager.canRequestPackageInstalls()) {
+                    showPermissionRequiredDialog()
+                    return@setOnPreferenceChangeListener false
+                }
+                ShizukuSettings.setAutoUpdateEnabled(mode != "off")
+                ShizukuSettings.setAutoInstallEnabled(mode == "install")
+                intervalPref?.isEnabled = mode != "off"
+                af.shizuku.manager.worker.UpdateCheckWorker
+                    .schedule(requireContext().applicationContext)
+                true
+            }
+        }
+
+        intervalPref?.setOnPreferenceChangeListener { _, _ ->
+            view?.post {
+                af.shizuku.manager.worker.UpdateCheckWorker
+                    .schedule(requireContext().applicationContext)
+            }
+            true
+        }
+
+        findPreference<Preference>("update_app_database")?.let { pref ->
+            updateDatabaseSummary(pref)
+            pref.setOnPreferenceClickListener {
+                if (checkingDatabase) return@setOnPreferenceClickListener true
+                view?.let { HapticUtils.segmentTick(it) }
+                checkingDatabase = true
+                pref.summary = getString(R.string.settings_update_app_database_checking)
+                lifecycleScope.launch {
+                    val result =
+                        af.shizuku.manager.worker.RemoteDbSyncWorker
+                            .sync()
+                    checkingDatabase = false
+                    if (!isAdded) return@launch
+                    updateDatabaseSummary(pref)
+                    when (result) {
+                        is af.shizuku.manager.worker.RemoteDbSyncWorker.Companion.SyncResult.Updated -> {
+                            view?.let { HapticUtils.success(it) }
+                            notifyUser(resources.getQuantityString(R.plurals.settings_update_app_database_updated, result.apps, result.apps))
+                        }
+                        af.shizuku.manager.worker.RemoteDbSyncWorker.Companion.SyncResult.UpToDate -> {
+                            view?.let { HapticUtils.success(it) }
+                            notifyUser(R.string.settings_update_app_database_up_to_date)
+                        }
+                        is af.shizuku.manager.worker.RemoteDbSyncWorker.Companion.SyncResult.Failed ->
+                            notifyUser(R.string.settings_update_app_database_error, long = true)
+                    }
+                }
                 true
             }
         }
     }
 
-    private fun setupCheckForUpdatePreference() {
-        findPreference<Preference>(KEY_CHECK_FOR_UPDATE)?.setOnPreferenceClickListener {
-            checkForUpdate()
-            true
-        }
-    }
-
     private fun updateLastCheckSummary() {
-        val pref = findPreference<Preference>(KEY_LAST_CHECK) ?: return
+        findPreference<Preference>("update_app_database")?.let { updateDatabaseSummary(it) }
+        val pref = findPreference<Preference>(KEY_CHECK_FOR_UPDATE) ?: return
         val lastCheck = ShizukuSettings.getLastUpdateCheckTime()
-        pref.summary = when {
-            ShizukuSettings.wasLastUpdateCheckFailed() && lastCheck > 0 -> {
-                val date = UpdateChecker.formatPublishedDate(
-                    java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US)
-                        .format(java.util.Date(lastCheck))
-                )
-                "$date · ${getString(R.string.update_last_check_failed)}"
+        // Local time: formatting it as UTC and parsing it back could land on the wrong day.
+        val date =
+            java.text.DateFormat
+                .getDateInstance(java.text.DateFormat.MEDIUM)
+                .format(java.util.Date(lastCheck))
+        val status =
+            when {
+                ShizukuSettings.wasLastUpdateCheckFailed() && lastCheck > 0 -> {
+                    "$date · ${getString(R.string.update_last_check_failed)}"
+                }
+                ShizukuSettings.wasLastUpdateCheckFailed() ->
+                    getString(R.string.update_last_check_failed)
+                lastCheck > 0 -> {
+                    "${getString(R.string.settings_last_check_title)}: $date"
+                }
+                else ->
+                    getString(R.string.settings_check_for_update_summary)
             }
-            ShizukuSettings.wasLastUpdateCheckFailed() ->
-                getString(R.string.update_last_check_failed)
-            lastCheck > 0 ->
-                UpdateChecker.formatPublishedDate(
-                    java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US)
-                        .format(java.util.Date(lastCheck))
-                )
-            else ->
-                getString(R.string.update_never_checked)
-        }
+        pref.setCustomSummary(status)
     }
 
     private fun checkForUpdate() {
-        val context = context ?: return
-        Toast.makeText(context, R.string.update_checking, Toast.LENGTH_SHORT).show()
+        isCheckingForUpdate = true
+        findPreference<Preference>(KEY_CHECK_FOR_UPDATE)?.setCustomSummary(getString(R.string.update_checking))
         val channel = ShizukuSettings.getUpdateChannel()
         lifecycleScope.launch {
             try {
@@ -179,6 +282,7 @@ class AboutSettingsFragment : BaseSettingsFragment() {
                         if (isAdded) {
                             ShizukuSettings.setLastUpdateCheckTime(System.currentTimeMillis())
                             ShizukuSettings.setLastUpdateCheckFailed(false)
+                            isCheckingForUpdate = false
                             updateLastCheckSummary()
                             showUpdateAvailableDialog(result.info)
                         }
@@ -187,6 +291,7 @@ class AboutSettingsFragment : BaseSettingsFragment() {
                         if (isAdded) {
                             ShizukuSettings.setLastUpdateCheckTime(System.currentTimeMillis())
                             ShizukuSettings.setLastUpdateCheckFailed(false)
+                            isCheckingForUpdate = false
                             updateLastCheckSummary()
                             showUpToDateDialog()
                         }
@@ -194,6 +299,7 @@ class AboutSettingsFragment : BaseSettingsFragment() {
                     is UpdateChecker.CheckResult.NetworkError -> {
                         if (isAdded) {
                             ShizukuSettings.setLastUpdateCheckFailed(true)
+                            isCheckingForUpdate = false
                             updateLastCheckSummary()
                             showErrorDialog()
                         }
@@ -203,6 +309,7 @@ class AboutSettingsFragment : BaseSettingsFragment() {
                 Timber.tag(TAG).e(e, "Unexpected error checking for update")
                 if (isAdded) {
                     ShizukuSettings.setLastUpdateCheckFailed(true)
+                    isCheckingForUpdate = false
                     updateLastCheckSummary()
                     showErrorDialog()
                 }
@@ -213,12 +320,33 @@ class AboutSettingsFragment : BaseSettingsFragment() {
     private fun showUpdateAvailableDialog(info: UpdateChecker.UpdateInfo) {
         val context = context ?: return
         val devBadge = if (info.isPrerelease) " ⚠ Dev" else ""
-        val builder = MaterialAlertDialogBuilder(context)
-            .setTitle(getString(R.string.update_available_title) + devBadge)
-            .setNegativeButton(R.string.update_later, null)
-            .setNeutralButton(R.string.update_release_notes) { _, _ ->
-                openReleasesPage()
-            }
+        val builder =
+            MaterialAlertDialogBuilder(context)
+                .setTitle(getString(R.string.update_available_title) + devBadge)
+                .setNegativeButton(R.string.update_later, null)
+                .setNeutralButton(R.string.update_release_notes) { _, _ ->
+                    val activity = activity as? androidx.fragment.app.FragmentActivity ?: return@setNeutralButton
+                    activity.lifecycleScope.launch {
+                        val currentCode =
+                            try {
+                                activity.packageManager.getPackageInfo(activity.packageName, 0).versionCode
+                            } catch (_: Exception) {
+                                0
+                            }
+                        val releases =
+                            try {
+                                UpdateChecker.fetchReleasesSince(sinceVersionCode = currentCode, maxReleases = 25)
+                            } catch (e: Exception) {
+                                Timber.w(e, "Failed to fetch releases for in-app changelog")
+                                emptyList()
+                            }
+                        if (isAdded && !isDetached) {
+                            ChangelogDialogFragment
+                                .newInstance(releases, info.versionName)
+                                .show(activity.supportFragmentManager, ChangelogDialogFragment.TAG)
+                        }
+                    }
+                }
 
         if (info.requiresManualDownload) {
             builder
@@ -228,7 +356,8 @@ class AboutSettingsFragment : BaseSettingsFragment() {
             builder
                 .setMessage(getString(R.string.update_available_message, info.versionName))
                 .setPositiveButton(R.string.update_download) { _, _ ->
-                    updateManager.downloadUpdate(info.downloadUrl, info.versionName)
+                    val activity = activity as? androidx.fragment.app.FragmentActivity ?: return@setPositiveButton
+                    UpdateDialogHelper.showDownloadProgressDialog(activity, updateManager, info)
                 }
         }
 
@@ -257,8 +386,9 @@ class AboutSettingsFragment : BaseSettingsFragment() {
     private fun showPermissionRequiredDialog() {
         val context = context ?: return
         try {
-            val intent = Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-                .setData(Uri.parse("package:${context.packageName}"))
+            val intent =
+                Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+                    .setData(Uri.parse("package:${context.packageName}"))
             startActivity(intent)
         } catch (_: Exception) {
             MaterialAlertDialogBuilder(context)
@@ -273,7 +403,7 @@ class AboutSettingsFragment : BaseSettingsFragment() {
         try {
             startActivity(
                 Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
         } catch (e: android.content.ActivityNotFoundException) {
             Timber.w(e, "No activity found to handle releases URL")

@@ -1,18 +1,24 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package af.shizuku.manager.devicecontrol
 
+import af.shizuku.manager.R
+import af.shizuku.manager.widget.AppSwitch
+import af.shizuku.manager.widget.GuardHeightOffset
+import af.shizuku.manager.widget.nonNegative
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import af.shizuku.manager.R
 import rikka.shizuku.ShizukuPlusAPI
 import timber.log.Timber
 
@@ -64,29 +70,28 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
             try {
-                val dc = ShizukuPlusAPI.DeviceControl
-                val airplaneV = dc.getSetting("global", "airplane_mode_on") == "1"
+                val airplaneV = ShizukuPlusAPI.DeviceControl.getSetting("global", "airplane_mode_on") == "1"
                 // wifi_on: 0=off, 1=on (Settings.Global)
-                val wifiV = dc.getSetting("global", "wifi_on") == "1"
+                val wifiV = ShizukuPlusAPI.DeviceControl.getSetting("global", "wifi_on") == "1"
                 // bluetooth_on: 0=off, 1=on
-                val bluetoothV = dc.getSetting("global", "bluetooth_on") == "1"
+                val bluetoothV = ShizukuPlusAPI.DeviceControl.getSetting("global", "bluetooth_on") == "1"
                 // mobile_data: 0=off, 1=on
-                val mobileDataV = dc.getSetting("global", "mobile_data") == "1"
+                val mobileDataV = ShizukuPlusAPI.DeviceControl.getSetting("global", "mobile_data") == "1"
                 // nfc_on is in secure namespace on most Android versions
-                val nfcV = dc.getSetting("secure", "nfc_on") == "1"
-                val dnsModeV = dc.getSetting("global", "private_dns_mode") ?: "opportunistic"
-                val dnsHostnameV = dc.getSetting("global", "private_dns_specifier") ?: ""
+                val nfcV = ShizukuPlusAPI.DeviceControl.getSetting("secure", "nfc_on") == "1"
+                val dnsModeV = ShizukuPlusAPI.DeviceControl.getSetting("global", "private_dns_mode") ?: "opportunistic"
+                val dnsHostnameV = ShizukuPlusAPI.DeviceControl.getSetting("global", "private_dns_specifier") ?: ""
 
-                val autoBrightnessV = dc.getSetting("system", "screen_brightness_mode") == "1"
-                val brightnessV = dc.getSetting("system", "screen_brightness")?.toIntOrNull() ?: 128
-                val screenTimeoutMsV = dc.getSetting("system", "screen_off_timeout")?.toIntOrNull() ?: 60000
-                val autoRotateV = dc.getSetting("system", "accelerometer_rotation") == "1"
-                val animationsV = dc.getSetting("global", "window_animation_scale") != "0.0"
-                val fontScaleV = dc.getSetting("system", "font_scale")?.toFloatOrNull() ?: 1.0f
+                val autoBrightnessV = ShizukuPlusAPI.DeviceControl.getSetting("system", "screen_brightness_mode") == "1"
+                val brightnessV = ShizukuPlusAPI.DeviceControl.getSetting("system", "screen_brightness")?.toIntOrNull() ?: 128
+                val screenTimeoutMsV = ShizukuPlusAPI.DeviceControl.getSetting("system", "screen_off_timeout")?.toIntOrNull() ?: 60000
+                val autoRotateV = ShizukuPlusAPI.DeviceControl.getSetting("system", "accelerometer_rotation") == "1"
+                val animationsV = ShizukuPlusAPI.DeviceControl.getSetting("global", "window_animation_scale") != "0.0"
+                val fontScaleV = ShizukuPlusAPI.DeviceControl.getSetting("system", "font_scale")?.toFloatOrNull() ?: 1.0f
 
-                val volumeMediaV = dc.getStreamVolume(STREAM_MUSIC).coerceIn(0, VOLUME_MAX)
-                val volumeRingV = dc.getStreamVolume(STREAM_RING).coerceIn(0, VOLUME_MAX)
-                val volumeAlarmV = dc.getStreamVolume(STREAM_ALARM).coerceIn(0, VOLUME_MAX)
+                val volumeMediaV = ShizukuPlusAPI.DeviceControl.getStreamVolume(STREAM_MUSIC).coerceIn(0, VOLUME_MAX)
+                val volumeRingV = ShizukuPlusAPI.DeviceControl.getStreamVolume(STREAM_RING).coerceIn(0, VOLUME_MAX)
+                val volumeAlarmV = ShizukuPlusAPI.DeviceControl.getStreamVolume(STREAM_ALARM).coerceIn(0, VOLUME_MAX)
 
                 withContext(Dispatchers.Main) {
                     airplane = airplaneV
@@ -123,8 +128,11 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                 TextButton(onClick = {
                     showRebootDialog = false
                     scope.launch(Dispatchers.IO) {
-                        try { ShizukuPlusAPI.DeviceControl.reboot(null) }
-                        catch (e: Exception) { Timber.e(e, "reboot failed") }
+                        try {
+                            ShizukuPlusAPI.DeviceControl.reboot(null)
+                        } catch (e: Exception) {
+                            Timber.e(e, "reboot failed")
+                        }
                     }
                 }) { Text(stringResource(R.string.device_control_reboot)) }
             },
@@ -132,7 +140,7 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                 TextButton(onClick = { showRebootDialog = false }) {
                     Text(stringResource(android.R.string.cancel))
                 }
-            }
+            },
         )
     }
 
@@ -145,8 +153,11 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                 TextButton(onClick = {
                     showShutdownDialog = false
                     scope.launch(Dispatchers.IO) {
-                        try { ShizukuPlusAPI.DeviceControl.shutdown() }
-                        catch (e: Exception) { Timber.e(e, "shutdown failed") }
+                        try {
+                            ShizukuPlusAPI.DeviceControl.shutdown()
+                        } catch (e: Exception) {
+                            Timber.e(e, "shutdown failed")
+                        }
                     }
                 }) { Text(stringResource(R.string.device_control_shutdown)) }
             },
@@ -154,42 +165,51 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                 TextButton(onClick = { showShutdownDialog = false }) {
                     Text(stringResource(android.R.string.cancel))
                 }
-            }
+            },
         )
     }
 
+    // M3 app-bar contract: a flexible medium bar that compresses on scroll, title wraps.
+    val appBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    appBarScroll.GuardHeightOffset()
     Scaffold(
+        modifier = Modifier.nestedScroll(appBarScroll.nestedScrollConnection),
         topBar = {
-            TopAppBar(
+            @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+            androidx.compose.material3.MediumFlexibleTopAppBar(
                 title = { Text(stringResource(R.string.home_device_control_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
                             painterResource(R.drawable.ic_back_24),
-                            contentDescription = stringResource(R.string.nav_back)
+                            contentDescription = stringResource(R.string.nav_back),
                         )
                     }
-                }
+                },
+                scrollBehavior = appBarScroll,
             )
-        }
-    ) { innerPadding ->
+        },
+    ) { rawPadding ->
+        val innerPadding = rawPadding.nonNegative()
         if (isLoading) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                contentAlignment = Alignment.Center,
             ) {
-                CircularProgressIndicator()
+                androidx.compose.material3.LoadingIndicator()
             }
             return@Scaffold
         }
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             // ── Connectivity ──────────────────────────────────────────────────
             item { SectionHeader(stringResource(R.string.device_control_section_connectivity)) }
@@ -203,7 +223,7 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                         scope.launch(Dispatchers.IO) {
                             runCatching { ShizukuPlusAPI.DeviceControl.setAirplaneModeEnabled(v) }
                         }
-                    }
+                    },
                 )
             }
             item {
@@ -215,7 +235,7 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                         scope.launch(Dispatchers.IO) {
                             runCatching { ShizukuPlusAPI.DeviceControl.setWifiEnabled(v) }
                         }
-                    }
+                    },
                 )
             }
             item {
@@ -227,7 +247,7 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                         scope.launch(Dispatchers.IO) {
                             runCatching { ShizukuPlusAPI.DeviceControl.setBluetoothEnabled(v) }
                         }
-                    }
+                    },
                 )
             }
             item {
@@ -239,7 +259,7 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                         scope.launch(Dispatchers.IO) {
                             runCatching { ShizukuPlusAPI.DeviceControl.setMobileDataEnabled(v) }
                         }
-                    }
+                    },
                 )
             }
             item {
@@ -251,7 +271,7 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                         scope.launch(Dispatchers.IO) {
                             runCatching { ShizukuPlusAPI.DeviceControl.setNfcEnabled(v) }
                         }
-                    }
+                    },
                 )
             }
             item {
@@ -264,7 +284,7 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                         scope.launch(Dispatchers.IO) {
                             runCatching { ShizukuPlusAPI.NetworkGovernor.setPrivateDns(mode, host) }
                         }
-                    }
+                    },
                 )
             }
 
@@ -281,7 +301,7 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                         scope.launch(Dispatchers.IO) {
                             runCatching { ShizukuPlusAPI.DeviceControl.setAutoBrightnessEnabled(v) }
                         }
-                    }
+                    },
                 )
             }
 
@@ -296,7 +316,7 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                             scope.launch(Dispatchers.IO) {
                                 runCatching { ShizukuPlusAPI.DeviceControl.setScreenBrightness(v.toInt()) }
                             }
-                        }
+                        },
                     )
                 }
             }
@@ -310,7 +330,7 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                         scope.launch(Dispatchers.IO) {
                             runCatching { ShizukuPlusAPI.DeviceControl.setAutoRotateEnabled(v) }
                         }
-                    }
+                    },
                 )
             }
             item {
@@ -321,7 +341,7 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                         scope.launch(Dispatchers.IO) {
                             runCatching { ShizukuPlusAPI.DeviceControl.setScreenTimeout(ms) }
                         }
-                    }
+                    },
                 )
             }
 
@@ -340,7 +360,7 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                         scope.launch(Dispatchers.IO) {
                             runCatching { ShizukuPlusAPI.DeviceControl.setStreamVolume(STREAM_MUSIC, v.toInt()) }
                         }
-                    }
+                    },
                 )
             }
             item {
@@ -354,7 +374,7 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                         scope.launch(Dispatchers.IO) {
                             runCatching { ShizukuPlusAPI.DeviceControl.setStreamVolume(STREAM_RING, v.toInt()) }
                         }
-                    }
+                    },
                 )
             }
             item {
@@ -368,7 +388,7 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                         scope.launch(Dispatchers.IO) {
                             runCatching { ShizukuPlusAPI.DeviceControl.setStreamVolume(STREAM_ALARM, v.toInt()) }
                         }
-                    }
+                    },
                 )
             }
 
@@ -385,7 +405,7 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                         scope.launch(Dispatchers.IO) {
                             runCatching { ShizukuPlusAPI.DeviceControl.setAnimationsEnabled(v) }
                         }
-                    }
+                    },
                 )
             }
 
@@ -399,7 +419,7 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
                         scope.launch(Dispatchers.IO) {
                             runCatching { ShizukuPlusAPI.DeviceControl.setFontScale(v) }
                         }
-                    }
+                    },
                 )
             }
 
@@ -409,23 +429,25 @@ fun DeviceControlScreen(onBackClick: () -> Unit) {
 
             item {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     OutlinedButton(
                         modifier = Modifier.weight(1f),
-                        onClick = { showRebootDialog = true }
+                        onClick = { showRebootDialog = true },
                     ) {
                         Text(stringResource(R.string.device_control_reboot))
                     }
                     OutlinedButton(
                         modifier = Modifier.weight(1f),
                         onClick = { showShutdownDialog = true },
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.error
-                        )
+                        colors =
+                            ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.error,
+                            ),
                     ) {
                         Text(stringResource(R.string.device_control_shutdown))
                     }
@@ -443,7 +465,7 @@ private fun SectionHeader(text: String) {
         text = text,
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
+        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
     )
 }
 
@@ -451,20 +473,21 @@ private fun SectionHeader(text: String) {
 private fun ControlToggleRow(
     label: String,
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        AppSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 
@@ -474,53 +497,62 @@ private fun ControlSliderRow(
     value: Float,
     valueRange: ClosedFloatingPointRange<Float>,
     steps: Int = 0,
-    onValueChangeFinished: (Float) -> Unit
+    onValueChangeFinished: (Float) -> Unit,
 ) {
     var sliderValue by remember(value) { mutableFloatStateOf(value) }
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = 4.dp)
+            modifier = Modifier.padding(top = 4.dp),
         )
         Slider(
             value = sliderValue,
             onValueChange = { sliderValue = it },
             onValueChangeFinished = { onValueChangeFinished(sliderValue) },
             valueRange = valueRange,
-            steps = steps
+            steps = steps,
         )
     }
 }
 
-private data class TimeoutOption(val ms: Int, val label: String)
-
-private val TIMEOUT_OPTIONS = listOf(
-    TimeoutOption(15_000,   "15 seconds"),
-    TimeoutOption(30_000,   "30 seconds"),
-    TimeoutOption(60_000,   "1 minute"),
-    TimeoutOption(120_000,  "2 minutes"),
-    TimeoutOption(300_000,  "5 minutes"),
-    TimeoutOption(600_000,  "10 minutes"),
-    TimeoutOption(1_800_000,"30 minutes"),
+private data class TimeoutOption(
+    val ms: Int,
+    val label: String,
 )
 
+private val TIMEOUT_OPTIONS =
+    listOf(
+        TimeoutOption(15_000, "15 seconds"),
+        TimeoutOption(30_000, "30 seconds"),
+        TimeoutOption(60_000, "1 minute"),
+        TimeoutOption(120_000, "2 minutes"),
+        TimeoutOption(300_000, "5 minutes"),
+        TimeoutOption(600_000, "10 minutes"),
+        TimeoutOption(1_800_000, "30 minutes"),
+    )
+
 @Composable
-private fun ScreenTimeoutRow(currentMs: Int, onSelect: (Int) -> Unit) {
+private fun ScreenTimeoutRow(
+    currentMs: Int,
+    onSelect: (Int) -> Unit,
+) {
     var expanded by remember { mutableStateOf(false) }
-    val label = TIMEOUT_OPTIONS.firstOrNull { it.ms == currentMs }?.label
-        ?: "${currentMs / 1000}s"
+    val label =
+        TIMEOUT_OPTIONS.firstOrNull { it.ms == currentMs }?.label
+            ?: "${currentMs / 1000}s"
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = stringResource(R.string.device_control_screen_timeout),
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
         Box {
             OutlinedButton(onClick = { expanded = true }) { Text(label) }
@@ -531,7 +563,7 @@ private fun ScreenTimeoutRow(currentMs: Int, onSelect: (Int) -> Unit) {
                         onClick = {
                             expanded = false
                             onSelect(option.ms)
-                        }
+                        },
                     )
                 }
             }
@@ -543,43 +575,54 @@ private fun ScreenTimeoutRow(currentMs: Int, onSelect: (Int) -> Unit) {
 private fun PrivateDnsRow(
     mode: String,
     hostname: String,
-    onApply: (mode: String, hostname: String) -> Unit
+    onApply: (mode: String, hostname: String) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     var editHostname by remember(hostname) { mutableStateOf(hostname) }
 
-    val modeLabel = when (mode) {
-        "off" -> stringResource(R.string.device_control_dns_off)
-        "hostname" -> stringResource(R.string.device_control_dns_custom)
-        else -> stringResource(R.string.device_control_dns_auto)
-    }
+    val modeLabel =
+        when (mode) {
+            "off" -> stringResource(R.string.device_control_dns_off)
+            "hostname" -> stringResource(R.string.device_control_dns_custom)
+            else -> stringResource(R.string.device_control_dns_auto)
+        }
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = stringResource(R.string.device_control_private_dns),
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
             Box {
                 OutlinedButton(onClick = { expanded = true }) { Text(modeLabel) }
                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.device_control_dns_off)) },
-                        onClick = { expanded = false; onApply("off", "") }
+                        onClick = {
+                            expanded = false
+                            onApply("off", "")
+                        },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.device_control_dns_auto)) },
-                        onClick = { expanded = false; onApply("opportunistic", "") }
+                        onClick = {
+                            expanded = false
+                            onApply("opportunistic", "")
+                        },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.device_control_dns_custom)) },
-                        onClick = { expanded = false; onApply("hostname", editHostname) }
+                        onClick = {
+                            expanded = false
+                            onApply("hostname", editHostname)
+                        },
                     )
                 }
             }
@@ -596,7 +639,7 @@ private fun PrivateDnsRow(
                     TextButton(onClick = { onApply("hostname", editHostname) }) {
                         Text(stringResource(R.string.device_control_dns_apply))
                     }
-                }
+                },
             )
         }
     }

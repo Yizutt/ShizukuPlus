@@ -36,6 +36,7 @@ public class ShizukuShellLoader {
     private static String callingPackage;
     private static Handler handler;
     private static Runnable timeoutCallback;
+    private static Runnable waitingNotice;
 
     private static final Binder receiverBinder = new Binder() {
 
@@ -137,6 +138,9 @@ public class ShizukuShellLoader {
     }
 
     private static void onBinderReceived(IBinder binder, String sourceDir) {
+        if (waitingNotice != null) {
+            handler.removeCallbacks(waitingNotice);
+        }
         if (timeoutCallback != null) {
             handler.removeCallbacks(timeoutCallback);
         }
@@ -169,13 +173,16 @@ public class ShizukuShellLoader {
     public static void main(String[] args) {
         ShizukuShellLoader.args = args;
 
-        String packageName;
+        String packageName = System.getenv("RISH_APPLICATION_ID");
         var pkg = PackageManagerApis.getPackagesForUidNoThrow(Os.getuid());
-        if (pkg.size() == 1) {
-            packageName = pkg.get(0);
-        } else {
-            packageName = System.getenv("RISH_APPLICATION_ID");
-            if (TextUtils.isEmpty(packageName) || "PKG".equals(packageName)) {
+        if (TextUtils.isEmpty(packageName) || "PKG".equals(packageName)) {
+            if (pkg != null && !pkg.isEmpty()) {
+                if (pkg.contains("com.termux")) {
+                    packageName = "com.termux";
+                } else {
+                    packageName = pkg.get(0);
+                }
+            } else {
                 abort("RISH_APPLICATION_ID is not set, set this environment variable to the id of current application (package name)");
                 System.exit(1);
             }
@@ -199,14 +206,17 @@ public class ShizukuShellLoader {
         // genuine wait for a human to notice and tap the consent notification, but prints nothing
         // while it's waiting - which reads identically to a hang for a setup that's actually
         // broken (dialog never displayed, wrong flavor installed, etc). One line up front at least
-        // tells the caller what it's blocked on.
-        System.err.println("Waiting for Shizuku authorization... check your notifications.");
+        // tells the caller what it's blocked on. Only when the binder is slow to arrive: an app
+        // that is already authorised gets it within a few milliseconds, and printing on every
+        // command clutters scripts' stderr.
+        waitingNotice = () -> System.err.println("Waiting for Shizuku authorization... check your notifications.");
+        handler.postDelayed(waitingNotice, 1500);
 
         timeoutCallback = () -> abort(
                 String.format(
                         "Request timeout. The connection between the current app (%1$s) and Shizuku app may be blocked by your system. " +
                                 "Please disable all battery optimization features for both current app (%1$s) and Shizuku app.",
-                        packageName)
+                        callingPackage)
         );
         // 15s was sized for the consent dialog launching directly (see the commit that introduced
         // this value). Since then, the dialog is routed through a notification the user has to

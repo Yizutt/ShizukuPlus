@@ -1,46 +1,39 @@
 package af.shizuku.manager.home
 
-import android.content.Intent
-import android.view.LayoutInflater
-import android.view.MotionEvent
-import android.view.View
-import android.view.ViewGroup
-import rikka.core.content.asActivity
 import af.shizuku.manager.R
+import af.shizuku.manager.app.SnackbarHelper
 import af.shizuku.manager.databinding.HomeDeviceControlItemBinding
 import af.shizuku.manager.databinding.HomeItemContainerBinding
 import af.shizuku.manager.devicecontrol.DeviceControlActivity
 import af.shizuku.manager.ktx.startWithSceneTransition
 import af.shizuku.manager.model.ServiceStatus
+import af.shizuku.manager.utils.HapticUtils
 import af.shizuku.manager.utils.IconStyleHelper
-import af.shizuku.manager.utils.MotionUtils.applySpringTouch
+import android.content.Intent
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import rikka.core.content.asActivity
 import rikka.recyclerview.BaseViewHolder
 import rikka.recyclerview.BaseViewHolder.Creator
 
 class DeviceControlViewHolder(
     private val binding: HomeDeviceControlItemBinding,
     private val containerBinding: HomeItemContainerBinding,
-) : BaseViewHolder<ServiceStatus>(containerBinding.root), View.OnClickListener {
-
+) : BaseViewHolder<ServiceStatus>(containerBinding.root),
+    View.OnClickListener {
     companion object {
-        val CREATOR = Creator<ServiceStatus> { inflater: LayoutInflater, parent: ViewGroup? ->
-            val outer = HomeItemContainerBinding.inflate(inflater, parent, false)
-            val inner = HomeDeviceControlItemBinding.inflate(inflater, outer.cardContent, true)
-            DeviceControlViewHolder(inner, outer)
-        }
+        val CREATOR =
+            Creator<ServiceStatus> { inflater: LayoutInflater, parent: ViewGroup? ->
+                val outer = HomeItemContainerBinding.inflate(inflater, parent, false)
+                val inner = HomeDeviceControlItemBinding.inflate(inflater, outer.cardContent, true)
+                DeviceControlViewHolder(inner, outer)
+            }
     }
 
     init {
         containerBinding.root.setOnClickListener(this)
-        containerBinding.root.applySpringTouch()
-        containerBinding.root.setOnLongClickListener { HomeEditMode.enter(); true }
-        containerBinding.dragHandle.apply {
-            setOnTouchListener { _, event ->
-                if (event.action == MotionEvent.ACTION_DOWN) HomeEditMode.startDragCallback?.invoke(this@DeviceControlViewHolder)
-                false
-            }
-            setOnLongClickListener { HomeEditMode.enter(); true }
-        }
+        HomeEditMode.bindCardGestures(containerBinding, this)
     }
 
     private val originalIcon = binding.icon.drawable
@@ -54,14 +47,13 @@ class DeviceControlViewHolder(
         HomeEditMode.applyOverlay(containerBinding)
         IconStyleHelper.applyToCardIcon(iconView, originalIcon, "home_device_control")
         if (!data.isRunning) {
-            itemView.isEnabled = false
             title.setText(R.string.home_device_control_title)
-            summary.text = context.getString(
-                R.string.home_status_service_not_running,
-                context.getString(R.string.app_name)
-            )
+            summary.text =
+                context.getString(
+                    R.string.home_status_service_not_running,
+                    context.getString(R.string.app_name),
+                )
         } else {
-            itemView.isEnabled = true
             title.setText(R.string.home_device_control_title)
             summary.setText(R.string.home_device_control_summary)
         }
@@ -69,10 +61,17 @@ class DeviceControlViewHolder(
 
     override fun onClick(v: View) {
         val activity = v.context.asActivity<android.app.Activity>() ?: return
+        if (!data.isRunning) {
+            HapticUtils.tap(v)
+            SnackbarHelper.show(
+                activity,
+                v,
+                activity.getString(R.string.home_status_service_not_running, activity.getString(R.string.app_name)),
+            )
+            return
+        }
         activity.startWithSceneTransition(
             Intent(activity, DeviceControlActivity::class.java),
-            iconView,
-            "icon_device_control"
         )
     }
 }

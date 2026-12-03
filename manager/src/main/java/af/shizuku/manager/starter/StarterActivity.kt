@@ -1,47 +1,49 @@
 package af.shizuku.manager.starter
 
+import af.shizuku.core.ui.AppBarActivity
+import af.shizuku.manager.AppConstants.EXTRA
+import af.shizuku.manager.R
+import af.shizuku.manager.ShizukuSettings
+import af.shizuku.manager.adb.AdbAuthWait
+import af.shizuku.manager.adb.AdbKeyException
+import af.shizuku.manager.adb.AdbStarter
+import af.shizuku.manager.database.ActivityLogManager
+import af.shizuku.manager.databinding.StarterActivityBinding
+import af.shizuku.manager.utils.HapticUtils
+import af.shizuku.manager.utils.ShizukuStateMachine
 import android.app.Application
 import android.os.Bundle
 import android.util.Log
 import android.view.View
-import af.shizuku.manager.utils.HapticUtils
 import androidx.activity.viewModels
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.topjohnwu.superuser.CallbackList
 import com.topjohnwu.superuser.Shell
-import java.net.ConnectException
-import java.net.SocketTimeoutException
-import java.util.concurrent.TimeoutException
-import javax.net.ssl.SSLProtocolException
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import af.shizuku.manager.AppConstants.EXTRA
-import af.shizuku.manager.R
-import af.shizuku.manager.adb.AdbKeyException
-import af.shizuku.manager.adb.AdbStarter
-import af.shizuku.core.ui.AppBarActivity
-import af.shizuku.manager.database.ActivityLogManager
-import af.shizuku.manager.utils.ShizukuStateMachine
-import af.shizuku.manager.databinding.StarterActivityBinding
 import rikka.lifecycle.Resource
 import rikka.lifecycle.Status
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.util.concurrent.TimeoutException
+import javax.net.ssl.SSLProtocolException
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
-private class NotRootedException: Exception()
+private class NotRootedException : Exception()
 
 class StarterActivity : AppBarActivity() {
-
     private val viewModel: ViewModel by viewModels()
-
+    private lateinit var binding: StarterActivityBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,19 +51,35 @@ class StarterActivity : AppBarActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setHomeAsUpIndicator(R.drawable.ic_close_24)
 
-        val binding = StarterActivityBinding.inflate(layoutInflater, rootView, true)
+        binding = StarterActivityBinding.inflate(layoutInflater, rootView, true)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val bars =
+                insets.getInsets(
+                    androidx.core.view.WindowInsetsCompat.Type
+                        .systemBars() or
+                        androidx.core.view.WindowInsetsCompat.Type
+                            .displayCutout(),
+                )
+            view.setPadding(bars.left, 0, bars.right, bars.bottom)
+            insets
+        }
 
         val isRoot = intent.getBooleanExtra(EXTRA_IS_ROOT, false)
         // ADB start connects to the wireless-debugging service over the local network / loopback,
         // which Android 16+ gates behind local-network access - request it before connecting (#317).
-        if (!isRoot) af.shizuku.manager.adb.LocalNetworkPermission.request(this)
+        if (!isRoot) {
+            af.shizuku.manager.adb.LocalNetworkPermission
+                .request(this)
+        }
         binding.header.apply {
             headerIcon.setImageResource(if (isRoot) R.drawable.ic_root_24 else R.drawable.ic_adb_24)
             // Same seedKey as the originating Home card (StartRootViewHolder/StartAdbViewHolder)
             // so the shared-element transition into this screen doesn't snap the icon's
             // shape/color back to the static droplet default mid-animation.
             af.shizuku.manager.utils.IconStyleHelper.applyToCardIcon(
-                headerIcon, headerIcon.drawable, if (isRoot) "home_start_root" else "home_start_adb"
+                headerIcon,
+                headerIcon.drawable,
+                if (isRoot) "home_start_root" else "home_start_adb",
             )
             headerIcon.transitionName = if (isRoot) "icon_root" else "icon_adb"
             headerTitle.setText(if (isRoot) R.string.home_root_title else R.string.home_adb_title)
@@ -88,21 +106,76 @@ class StarterActivity : AppBarActivity() {
                     is TimeoutException -> message = R.string.adb_error_timeout
                 }
                 val dialogMessage = if (message != 0) message else R.string.adb_error_generic
-                MaterialAlertDialogBuilder(this)
-                    .setMessage(dialogMessage)
-                    .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
-                    .setNegativeButton(R.string.starter_retry) { _, _ ->
-                        binding.progressIndicator.visibility = View.VISIBLE
-                        binding.cancelButton.visibility = View.VISIBLE
-                        viewModel.retry()
+                val builder =
+                    MaterialAlertDialogBuilder(this)
+                        .setMessage(dialogMessage)
+                        .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
+                        .setNegativeButton(R.string.starter_retry) { _, _ ->
+                            binding.progressIndicator.visibility = View.VISIBLE
+                            binding.cancelButton.visibility = View.VISIBLE
+                            viewModel.retry()
+                        }
+                when (result.error) {
+                    is SSLProtocolException -> {
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R &&
+                            af.shizuku.manager.adb.AdbPairingClient
+                                .isNativeAvailable()
+                        ) {
+                            builder.setNeutralButton(R.string.adb_pairing) { _, _ ->
+                                startActivity(android.content.Intent(this, af.shizuku.manager.adb.AdbPairingTutorialActivity::class.java))
+                                finish()
+                            }
+                        }
                     }
-                    .show()
+                    is NotRootedException -> {
+                        if (af.shizuku.manager.ShizukuSettings
+                                .isRootToAdbFallbackEnabled() &&
+                            (
+                                af.shizuku.manager.utils.EnvironmentUtils
+                                    .isTlsSupported() ||
+                                    af.shizuku.manager.utils.EnvironmentUtils
+                                        .getAdbTcpPort() > 0
+                            )
+                        ) {
+                            builder.setNeutralButton(R.string.home_wireless_adb_title) { _, _ ->
+                                // Not finish() first: with no known port, start() shows the
+                                // discovery dialog on this activity's fragment manager.
+                                af.shizuku.manager.home.StartWirelessAdbViewHolder.start(
+                                    this,
+                                    lifecycleScope,
+                                )
+                            }
+                        }
+                    }
+                    is ConnectException, is SocketTimeoutException -> {
+                        builder.setNeutralButton(R.string.settings_developer_options) { _, _ ->
+                            af.shizuku.manager.utils.SettingsPage.Developer.Options
+                                .launch(this)
+                            finish()
+                        }
+                    }
+                }
+                builder.show()
             }
             binding.text1.text = output
             binding.scrollView.post { binding.scrollView.scrollTo(0, Int.MAX_VALUE) }
         }
-    }
 
+        viewModel.confirmUnanswered.observe(this) { pending ->
+            if (!pending || isFinishing || isDestroyed) return@observe
+            binding.progressIndicator.visibility = View.GONE
+            binding.cancelButton.visibility = View.GONE
+            MaterialAlertDialogBuilder(this)
+                .setMessage(R.string.wadb_notification_auth_timed_out)
+                .setPositiveButton(R.string.wadb_notification_attempt_now) { _, _ ->
+                    binding.progressIndicator.visibility = View.VISIBLE
+                    binding.cancelButton.visibility = View.VISIBLE
+                    viewModel.confirmUnanswered()
+                }.setNegativeButton(android.R.string.cancel) { _, _ -> finish() }
+                .setOnCancelListener { finish() }
+                .show()
+        }
+    }
 
     private var hasStarted = false
 
@@ -111,25 +184,70 @@ class StarterActivity : AppBarActivity() {
         if (hasFocus && !hasStarted) {
             hasStarted = true
             val port = intent.getIntExtra(EXTRA_PORT, 0)
+            val userGesture = intent.getBooleanExtra(EXTRA_USER_GESTURE, false)
 
             viewModel.start(
                 intent.getBooleanExtra(EXTRA_IS_ROOT, false),
                 intent.getBooleanExtra(EXTRA_IS_SYSTEM, false),
-                port
+                port,
+                userGesture,
             )
         }
     }
 
-    companion object {
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        val isRoot = intent.getBooleanExtra(EXTRA_IS_ROOT, false)
+        val targetTitle = getString(if (isRoot) R.string.home_root_title else R.string.home_adb_title)
+        supportActionBar?.title = ""
+        toolbar?.title = ""
+        binding.scrollView.setOnScrollChangeListener(
+            androidx.core.widget.NestedScrollView.OnScrollChangeListener { _, _, scrollY, _, _ ->
+                val trigger = binding.header.root.bottom - (toolbar?.height ?: 0)
+                if (scrollY >= trigger) {
+                    if (supportActionBar?.title.isNullOrEmpty()) {
+                        supportActionBar?.title = targetTitle
+                        toolbar?.title = targetTitle
+                    }
+                } else {
+                    if (!supportActionBar?.title.isNullOrEmpty()) {
+                        supportActionBar?.title = ""
+                        toolbar?.title = ""
+                    }
+                }
+                val alpha =
+                    (
+                        1f - (
+                            scrollY.toFloat() / (
+                                binding.header.root.height
+                                    .coerceAtLeast(1) * 0.8f
+                            )
+                        )
+                    ).coerceIn(0f, 1f)
+                binding.header.root.alpha = alpha
+            },
+        )
+    }
 
+    companion object {
         const val EXTRA_IS_SYSTEM = "$EXTRA.IS_SYSTEM"
         const val EXTRA_IS_ROOT = "$EXTRA.IS_ROOT"
         const val EXTRA_PORT = "$EXTRA.PORT"
+
+        /**
+         * Set only on a start that follows from a tap on the Home card's Start button: its direct
+         * launches, and the discovery dialog that tap opens (AdbDialogFragment.forUserGesture).
+         * Such a start is itself the explicit gesture the unanswered-prompt guard asks for, so it
+         * does not ask again. Other routes here (the start_service_via_wadb extra, a shortcut,
+         * onboarding) do not set it.
+         */
+        const val EXTRA_USER_GESTURE = "$EXTRA.USER_GESTURE"
     }
 }
 
-class ViewModel(application: Application) : AndroidViewModel(application) {
-
+class ViewModel(
+    application: Application,
+) : AndroidViewModel(application) {
     private val appContext = getApplication<Application>().applicationContext
 
     private val sb = StringBuilder()
@@ -137,52 +255,121 @@ class ViewModel(application: Application) : AndroidViewModel(application) {
 
     val output = _output as LiveData<Resource<StringBuilder>>
 
-    private val handler = CoroutineExceptionHandler { _, throwable ->
-        if (throwable !is CancellationException) {
-            io.sentry.Sentry.captureException(throwable)
+    private val _confirmUnanswered = MutableLiveData(false)
+
+    /** True while an ADB start is held for the user to confirm it (see [start]). */
+    val confirmUnanswered = _confirmUnanswered as LiveData<Boolean>
+
+    private val handler =
+        CoroutineExceptionHandler { _, throwable ->
+            // No root on a root start is the user's device, not a bug; the screen already says so.
+            if (throwable !is CancellationException && throwable !is NotRootedException) {
+                io.sentry.Sentry.captureException(throwable)
+            }
+            // Reset STARTING → STOPPED before update() so a failed start doesn't
+            // leave the state machine stuck (update() preserves STARTING when binder is dead).
+            if (ShizukuStateMachine.get() == ShizukuStateMachine.State.STARTING) {
+                ShizukuStateMachine.set(ShizukuStateMachine.State.STOPPED)
+            }
+            ShizukuStateMachine.update()
+            log(error = throwable)
         }
-        // Reset STARTING → STOPPED before update() so a failed start doesn't
-        // leave the state machine stuck (update() preserves STARTING when binder is dead).
-        if (ShizukuStateMachine.get() == ShizukuStateMachine.State.STARTING) {
-            ShizukuStateMachine.set(ShizukuStateMachine.State.STOPPED)
-        }
-        ShizukuStateMachine.update()
-        log(error = throwable)
-    }
 
     private var started = false
+    private val confirmation = UnansweredConfirmation()
     private var lastRoot = false
     private var lastSystem = false
     private var lastPort = 0
 
-    fun start(root: Boolean, isSystem: Boolean, port: Int) {
+    fun start(
+        root: Boolean,
+        isSystem: Boolean,
+        port: Int,
+        userGesture: Boolean = false,
+    ) {
         lastRoot = root
         lastSystem = isSystem
         lastPort = port
+        if (userGesture) confirmation.confirm()
         if (!root && !isSystem && port !in 1..65535) {
             log(error = IllegalArgumentException("Invalid port value: $port. Port must be between 1 and 65535."))
             return
         }
         if (started) return
+        // Not every route here is a fresh start gesture in the manager (the start_service_via_wadb
+        // extra, a shortcut, onboarding also open this screen). So once a
+        // dialog has gone unanswered, an ADB start waits for the user to confirm here first —
+        // the one-dialog-per-explicit-start rule background triggers already follow — unless
+        // the launch was itself a tap in the manager (EXTRA_USER_GESTURE). It is a question, not
+        // a failure: nothing was attempted, so no error and no stack trace.
+        if (!confirmation.mayStart(adb = !root && !isSystem, unanswered = AdbAuthWait.isUnanswered())) {
+            // A recreated activity calls start() again; the prompt is already pending.
+            if (_confirmUnanswered.value != true) _confirmUnanswered.value = true
+            return
+        }
         started = true
 
         viewModelScope.launch(handler) {
-            if (root) startRoot()
-            else if (isSystem) startSys()
-            else AdbStarter.startAdb(appContext, port, { log(it) })
-            Starter.waitForBinder({ log(it) })
+            // In flight until the binder arrives or the wait for it gives up, so the tile does not
+            // settle a start that has deployed the server and is only waiting for it to bind.
+            AdbAuthWait.starts.track {
+                if (root) {
+                    startRoot()
+                } else if (isSystem) {
+                    startSys()
+                } else {
+                    try {
+                        AdbStarter.startAdb(appContext, port, log = { log(it) })
+                    } catch (e: af.shizuku.manager.adb.AdbAuthPendingException) {
+                        // Another start owns the authorisation dialog. Informational, not a failure:
+                        // the generic handler would reset the owner's STARTING state to STOPPED and
+                        // file a spurious Sentry report. Leave the owner's state and wait alone.
+                        log(appContext.getString(af.shizuku.manager.R.string.wadb_notification_awaiting_auth) + "\n")
+                        started = false
+                        return@launch
+                    } catch (e: Exception) {
+                        if (e is ConnectException || e is SocketTimeoutException) {
+                            log("\nPort $port did not respond. Probing fallback loopback ports...\n")
+                            val fallbackPort =
+                                withContext(Dispatchers.IO) {
+                                    af.shizuku.manager.adb.AdbPortProber
+                                        .findActiveLoopbackPort(appContext)
+                                }
+                            if (fallbackPort in 1..65535 && fallbackPort != port) {
+                                log("Found active ADB port $fallbackPort — reconnecting...\n")
+                                lastPort = fallbackPort
+                                AdbStarter.startAdb(appContext, fallbackPort, log = { log(it) })
+                            } else {
+                                throw e
+                            }
+                        } else {
+                            throw e
+                        }
+                    }
+                }
+                Starter.waitForBinder({ log(it) })
+            }
         }
+    }
+
+    fun confirmUnanswered() {
+        confirmation.confirm()
+        _confirmUnanswered.value = false
+        start(lastRoot, lastSystem, lastPort)
     }
 
     fun retry() {
         started = false
+        confirmation.confirm()
         sb.clear()
         _output.postValue(Resource.success(sb))
         start(lastRoot, lastSystem, lastPort)
     }
 
     private suspend fun startSys() {
-        if (!af.shizuku.manager.ShizukuSettings.isSamsungSystemUidEscalationEnabled()) {
+        if (!af.shizuku.manager.ShizukuSettings
+                .isSamsungSystemUidEscalationEnabled()
+        ) {
             log("Samsung System UID Escalation is disabled for security reasons.\n")
             log("Enable it in Developer Settings to use this experimental feature.\n\n")
             log("info: shizuku_starter exit with 1")
@@ -193,16 +380,20 @@ class ViewModel(application: Application) : AndroidViewModel(application) {
 
         withContext(Dispatchers.IO) {
             try {
-                val intent = android.content.Intent().apply {
-                    setClassName("com.sdet.fotaagent", "com.sdet.fotaagent.Main")
-                    addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
+                val intent =
+                    android.content.Intent().apply {
+                        setClassName("com.sdet.fotaagent", "com.sdet.fotaagent.Main")
+                        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
                 appContext.startActivity(intent)
 
                 val mIntent = android.content.Intent("com.sdet.fotaagent.intent.CP_FILE")
                 mIntent.putExtra("CP_FILE", "/data")
-                mIntent.putExtra("CP_LOC", "; " + appContext.applicationInfo.nativeLibraryDir
-                        + "/libshizuku.so" + "; am force-stop com.sdet.fotaagent")
+                mIntent.putExtra(
+                    "CP_LOC",
+                    "; " + appContext.applicationInfo.nativeLibraryDir +
+                        "/libshizuku.so" + "; am force-stop com.sdet.fotaagent",
+                )
                 kotlinx.coroutines.delay(1000)
                 appContext.sendBroadcast(mIntent)
                 log("FOTA command broadcast sent!\n\n")
@@ -217,11 +408,17 @@ class ViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun log(line: String? = null, error: Throwable? = null) {
+    private fun log(
+        line: String? = null,
+        error: Throwable? = null,
+    ) {
         line?.let { sb.appendLine(it) }
         error?.let { sb.appendLine().appendLine(Log.getStackTraceString(it)) }
-        if (error == null) _output.postValue(Resource.success(sb))
-        else _output.postValue(Resource.error(error, sb))
+        if (error == null) {
+            _output.postValue(Resource.success(sb))
+        } else {
+            _output.postValue(Resource.error(error, sb))
+        }
     }
 
     private suspend fun startRoot() {
@@ -234,21 +431,76 @@ class ViewModel(application: Application) : AndroidViewModel(application) {
 
                 if (!Shell.getShell().isRoot) {
                     Shell.getCachedShell()?.close()
+                    // Each candidate in turn: an OEM su can exist and even run yet refuse apps
+                    // ("Permission denied" from a Moto /product/bin/su, #669), which used to end
+                    // the attempt before Magisk's su was ever asked.
+                    for (fallbackSu in af.shizuku.manager.utils.EnvironmentUtils
+                        .findSuBinaries()) {
+                        log("Standard root shell unavailable; trying direct su binary ($fallbackSu)...\n")
+                        val proc =
+                            try {
+                                ShizukuStateMachine.set(ShizukuStateMachine.State.STARTING)
+                                ProcessBuilder(fallbackSu, "-c", Starter.internalCommand)
+                                    .redirectErrorStream(true)
+                                    .start()
+                            } catch (e: java.io.IOException) {
+                                log("Can't run $fallbackSu: ${e.message}\n")
+                                continue
+                            }
+                        try {
+                            proc.inputStream.bufferedReader().useLines { lines ->
+                                lines.forEach { log(it) }
+                            }
+                            if (proc.waitFor() == 0) {
+                                ShizukuStateMachine.update()
+                                ActivityLogManager.log("Shizuku", appContext.packageName, "Service started via root ($fallbackSu)")
+                                if (ShizukuSettings.isOnDeviceAdbTcpEnabled() ||
+                                    (
+                                        ShizukuSettings.getTcpMode() &&
+                                            !af.shizuku.manager.utils.NetworkTrust
+                                                .shouldBlockTcp(appContext)
+                                    )
+                                ) {
+                                    val tcpPort = ShizukuSettings.getTcpPort().takeIf { it in 1..65535 } ?: 5555
+                                    af.shizuku.manager.service.AdbProxyService
+                                        .enableAdbTcp(tcpPort)
+                                }
+                                return@withContext
+                            }
+                        } catch (e: Exception) {
+                            log("Direct su binary fallback failed: ${e.message}\n")
+                        }
+                    }
                     throw NotRootedException()
                 }
             }
 
             ShizukuStateMachine.set(ShizukuStateMachine.State.STARTING)
             suspendCancellableCoroutine { cont ->
-                Shell.cmd(Starter.internalCommand)
-                    .to(object : CallbackList<String?>() {
-                        override fun onAddElement(s: String?) { s?.let { log(it) } }
-                    })
-                    .submit {
+                Shell
+                    .cmd(Starter.internalCommand)
+                    .to(
+                        object : CallbackList<String?>() {
+                            override fun onAddElement(s: String?) {
+                                s?.let { log(it) }
+                            }
+                        },
+                    ).submit {
                         if (cont.isActive) {
                             if (it.isSuccess) {
                                 ShizukuStateMachine.update()
                                 ActivityLogManager.log("Shizuku", appContext.packageName, "Service started via root")
+                                if (ShizukuSettings.isOnDeviceAdbTcpEnabled() ||
+                                    (
+                                        ShizukuSettings.getTcpMode() &&
+                                            !af.shizuku.manager.utils.NetworkTrust
+                                                .shouldBlockTcp(appContext)
+                                    )
+                                ) {
+                                    val tcpPort = ShizukuSettings.getTcpPort().takeIf { it in 1..65535 } ?: 5555
+                                    af.shizuku.manager.service.AdbProxyService
+                                        .enableAdbTcp(tcpPort)
+                                }
                                 cont.resume(Unit)
                             } else {
                                 cont.resumeWithException(Exception("Failed to start with root"))
@@ -258,5 +510,4 @@ class ViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
     }
-
 }

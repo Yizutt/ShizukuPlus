@@ -30,8 +30,8 @@
             android:id="@+id/app_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:maxLines="2"
             android:ellipsize="end"
-            android:maxLines="1"
             android:textAppearance="?textAppearanceTitleMedium"
             android:textColor="?colorOnSurface"
             tools:text="App Name" />
@@ -40,8 +40,8 @@
             android:id="@+id/package_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:ellipsize="middle"
-            android:maxLines="1"
+            android:ellipsize="end"
+            android:maxLines="2"
             android:textAppearance="?textAppearanceBodySmall"
             android:textColor="?colorOnSurfaceVariant"
             tools:text="com.package.name" />
@@ -56,7 +56,7 @@
         android:layout_height="wrap_content"
         android:checkable="false"
         android:focusable="false"
-        android:textSize="12sp"
+        android:textAppearance="?attr/textAppearanceLabelSmall"
         tools:text="Default" />
 
 </LinearLayout>
